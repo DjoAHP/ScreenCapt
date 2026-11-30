@@ -6,12 +6,11 @@
 use serde::Serialize;
 
 use crate::capture::monitor::{self, MonitorInfo};
-use crate::capture::screen::GdiCapturer;
-use crate::capture::{encode, CaptureRegion, Capturer};
-use crate::error::{AppError, AppResult};
+use crate::capture::{self, encode, CaptureImage};
+use crate::error::AppResult;
 
 /// Résultat d'une capture renvoyé au frontend.
-#[derive(Debug, Serialize)]
+#[derive(Debug, Clone, Serialize)]
 pub struct CaptureResult {
     /// Chemin absolu du fichier PNG écrit sur le disque.
     pub path: String,
@@ -37,25 +36,17 @@ pub fn monitor_under_cursor() -> AppResult<MonitorInfo> {
     monitor::under_cursor()
 }
 
-/// Capture le moniteur principal et enregistre le résultat dans un PNG
-/// temporaire, dont on renvoie le chemin et les dimensions.
+/// Écrit `image` dans un PNG **temporaire horodaté** et renvoie son chemin.
 ///
-/// Étape C2 (capture GDI) + C3 (encodage PNG) réunies. Le fichier est placé
-/// dans le dossier temporaire système (autorisé par `assetProtocol.scope`),
-/// ce qui permet au front de l'afficher via `convertFileSrc`.
-#[tauri::command]
-pub fn capture_primary_screen() -> AppResult<CaptureResult> {
-    let image = capture_primary_image()?;
-
-    // Nom unique (horodatage en nanosecondes) : évite que la WebView ne
-    // réaffiche une image mise en cache sous le même chemin.
+/// Le nom unique (nanosecondes) évite que la WebView ne réaffiche une image
+/// mise en cache sous le même chemin.
+fn write_temp_png(image: &CaptureImage) -> AppResult<CaptureResult> {
     let stamp = std::time::SystemTime::now()
         .duration_since(std::time::UNIX_EPOCH)
         .map(|d| d.as_nanos())
         .unwrap_or(0);
     let path = std::env::temp_dir().join(format!("screencapt-{stamp}.png"));
-
-    encode::save_png(&image, &path)?;
+    encode::save_png(image, &path)?;
 
     Ok(CaptureResult {
         path: path.to_string_lossy().into_owned(),
@@ -64,44 +55,26 @@ pub fn capture_primary_screen() -> AppResult<CaptureResult> {
     })
 }
 
-/// Capture le moniteur principal ET copie l'image dans le presse-papier.
+/// Capture le moniteur actif et enregistre le résultat dans un PNG temporaire.
+#[tauri::command]
+pub fn capture_screen() -> AppResult<CaptureResult> {
+    let (image, _monitor) = capture::active_image()?;
+    write_temp_png(&image)
+}
+
+/// Capture le moniteur actif ET copie l'image dans le presse-papier.
 /// Réutilisé par la commande front ET par le menu du tray.
-pub fn capture_primary_and_copy() -> AppResult<(i32, i32)> {
-    let image = capture_primary_image()?;
+pub fn capture_active_and_copy() -> AppResult<(i32, i32)> {
+    let (image, _monitor) = capture::active_image()?;
     let (w, h) = (image.width, image.height);
     crate::clipboard::copy_image(&image)?;
     Ok((w, h))
 }
 
-/// Commande front : capture le moniteur principal et **copie l'image dans le
-/// presse-papier** (C5). Renvoie les dimensions de la capture pour confirmation
-/// côté front. Délègue à `capture_primary_and_copy` (partagée avec le tray).
+/// Commande front : capture le moniteur actif et copie dans le presse-papier.
 #[tauri::command]
-pub fn copy_primary_screen() -> AppResult<(i32, i32)> {
-    capture_primary_and_copy()
-}
-
-/// Capture le moniteur principal (C2) et renvoie les pixels en mémoire.
-///
-/// Logique partagée par les commandes de capture : on isole ici la sélection du
-/// moniteur et l'appel au moteur GDI.
-fn capture_primary_image() -> AppResult<crate::capture::CaptureImage> {
-    // Récupère le moniteur principal dans la liste (repli : le premier).
-    let monitors = monitor::list()?;
-    let target = monitors
-        .iter()
-        .find(|m| m.is_primary)
-        .or_else(|| monitors.first())
-        .ok_or_else(|| AppError::Message("Aucun moniteur détecté.".into()))?;
-
-    let region = CaptureRegion {
-        x: target.x,
-        y: target.y,
-        width: target.width,
-        height: target.height,
-    };
-
-    GdiCapturer.capture_region(region)
+pub fn copy_screen() -> AppResult<(i32, i32)> {
+    capture_active_and_copy()
 }
 
 /// Renvoie les réglages persistés (ou les valeurs par défaut au 1er lancement).

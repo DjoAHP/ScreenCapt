@@ -57,8 +57,8 @@ pub fn run() {
             commands::ping,
             commands::list_monitors,
             commands::monitor_under_cursor,
-            commands::capture_primary_screen,
-            commands::copy_primary_screen,
+            commands::capture_screen,
+            commands::copy_screen,
             commands::get_settings,
             commands::set_settings,
         ])
