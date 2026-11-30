@@ -96,3 +96,18 @@ fn capture_primary_image() -> AppResult<crate::capture::CaptureImage> {
 
     GdiCapturer.capture_region(region)
 }
+
+/// Renvoie les réglages persistés (ou les valeurs par défaut au 1er lancement).
+#[tauri::command]
+pub fn get_settings(app: tauri::AppHandle) -> AppResult<crate::settings::Settings> {
+    crate::settings::load(&app)
+}
+
+/// Persiste les réglages fournis par le frontend.
+#[tauri::command]
+pub fn set_settings(
+    app: tauri::AppHandle,
+    settings: crate::settings::Settings,
+) -> AppResult<()> {
+    crate::settings::save(&app, &settings)
+}

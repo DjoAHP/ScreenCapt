@@ -12,6 +12,7 @@ mod commands;
 mod error;
 #[allow(dead_code)] // Noms d'événements branchés au jalon D (aperçu/raccourcis).
 mod events;
+mod settings;
 
 use tauri::Manager;
 
@@ -24,6 +25,7 @@ const WINDOW_ICON: &[u8] = include_bytes!("../icons/128x128.png");
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
     tauri::Builder::default()
+        .plugin(tauri_plugin_store::Builder::default().build())
         .plugin(tauri_plugin_opener::init())
         .setup(|app| {
             // Les fenêtres déclarées dans `tauri.conf.json` existent déjà ici.
@@ -45,6 +47,8 @@ pub fn run() {
             commands::monitor_under_cursor,
             commands::capture_primary_screen,
             commands::copy_primary_screen,
+            commands::get_settings,
+            commands::set_settings,
         ])
         .run(tauri::generate_context!())
         .expect("erreur au lancement de ScreenCapt");

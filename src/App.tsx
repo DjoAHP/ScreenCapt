@@ -3,11 +3,17 @@ import { convertFileSrc } from "@tauri-apps/api/core";
 import {
   capturePrimaryScreen,
   copyPrimaryScreen,
+  getSettings,
   listMonitors,
   monitorUnderCursor,
   ping,
+  // `setSettings` est aliasé : le nom `setSettings` est déjà pris par le setter
+  // d'état React plus bas, et les deux ne doivent pas entrer en collision.
+  setSettings as persistSettings,
   type CaptureResult,
+  type ExportFormat,
   type MonitorInfo,
+  type Settings,
 } from "./lib/tauri";
 
 /**
@@ -21,6 +27,7 @@ function App() {
   const [capture, setCapture] = useState<CaptureResult | null>(null);
   const [copied, setCopied] = useState("");
   const [error, setError] = useState("");
+  const [settings, setSettings] = useState<Settings | null>(null);
 
   // Au montage : on interroge le backend.
   useEffect(() => {
@@ -29,6 +36,9 @@ function App() {
       .catch((e) => setError(String(e)));
     listMonitors()
       .then(setMonitors)
+      .catch((e) => setError(String(e)));
+    getSettings()
+      .then(setSettings)
       .catch((e) => setError(String(e)));
   }, []);
 
@@ -54,6 +64,21 @@ function App() {
     try {
       const [w, h] = await copyPrimaryScreen();
       setCopied(`Copié ✓ (${w} × ${h}) — colle avec Ctrl+V dans Paint`);
+      setError("");
+    } catch (e) {
+      setError(String(e));
+    }
+  }
+
+  const FORMATS: ExportFormat[] = ["png", "jpeg", "webp"];
+
+  async function cycleFormat() {
+    if (!settings) return;
+    const next = FORMATS[(FORMATS.indexOf(settings.format) + 1) % FORMATS.length];
+    const updated = { ...settings, format: next };
+    try {
+      await persistSettings(updated);
+      setSettings(updated);
       setError("");
     } catch (e) {
       setError(String(e));
@@ -151,6 +176,23 @@ function App() {
             alt="Capture de l'écran principal"
             className="w-full rounded-[10px] border border-white/14"
           />
+        </section>
+      )}
+
+      {settings && (
+        <section className="glass-card mx-auto mt-5 max-w-3xl p-4 text-[13px]">
+          <p className="font-semibold">Réglages</p>
+          <p className="mt-1 text-muted">Dossier : {settings.save_dir}</p>
+          <div className="mt-2 flex items-center gap-3">
+            <span className="text-muted">Format : {settings.format}</span>
+            <button
+              type="button"
+              onClick={cycleFormat}
+              className="rounded-[10px] border border-white/15 bg-white/5 px-3 py-1 font-semibold transition hover:bg-white/10 active:scale-[0.98]"
+            >
+              Changer le format
+            </button>
+          </div>
         </section>
       )}
 
