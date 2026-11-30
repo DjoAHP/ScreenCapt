@@ -64,14 +64,21 @@ pub fn capture_primary_screen() -> AppResult<CaptureResult> {
     })
 }
 
-/// Capture le moniteur principal et **copie l'image dans le presse-papier**
-/// (C5). Renvoie les dimensions de la capture pour confirmation côté front.
-#[tauri::command]
-pub fn copy_primary_screen() -> AppResult<(i32, i32)> {
+/// Capture le moniteur principal ET copie l'image dans le presse-papier.
+/// Réutilisé par la commande front ET par le menu du tray.
+pub fn capture_primary_and_copy() -> AppResult<(i32, i32)> {
     let image = capture_primary_image()?;
     let (w, h) = (image.width, image.height);
     crate::clipboard::copy_image(&image)?;
     Ok((w, h))
+}
+
+/// Commande front : capture le moniteur principal et **copie l'image dans le
+/// presse-papier** (C5). Renvoie les dimensions de la capture pour confirmation
+/// côté front. Délègue à `capture_primary_and_copy` (partagée avec le tray).
+#[tauri::command]
+pub fn copy_primary_screen() -> AppResult<(i32, i32)> {
+    capture_primary_and_copy()
 }
 
 /// Capture le moniteur principal (C2) et renvoie les pixels en mémoire.

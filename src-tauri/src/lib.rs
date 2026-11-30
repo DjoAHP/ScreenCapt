@@ -13,6 +13,7 @@ mod error;
 #[allow(dead_code)] // Noms d'événements branchés au jalon D (aperçu/raccourcis).
 mod events;
 mod settings;
+mod tray;
 
 use tauri::Manager;
 
@@ -39,6 +40,10 @@ pub fn run() {
                 let icon = tauri::image::Image::from_bytes(WINDOW_ICON)?;
                 window.set_icon(icon)?;
             }
+
+            // Icône de la barre système + menu (jalon B2).
+            crate::tray::init(app)?;
+
             Ok(())
         })
         .invoke_handler(tauri::generate_handler![
