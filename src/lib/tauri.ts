@@ -38,14 +38,24 @@ export function monitorUnderCursor(): Promise<MonitorInfo> {
   return invoke<MonitorInfo>("monitor_under_cursor");
 }
 
-/** Capture l'écran principal et renvoie le chemin du PNG + ses dimensions. */
-export function capturePrimaryScreen(): Promise<CaptureResult> {
-  return invoke<CaptureResult>("capture_primary_screen");
+/** Capture le moniteur actif et renvoie le chemin du PNG temporaire. */
+export function captureScreen(): Promise<CaptureResult> {
+  return invoke<CaptureResult>("capture_screen");
 }
 
-/** Capture l'écran principal et copie l'image dans le presse-papier. */
-export function copyPrimaryScreen(): Promise<[number, number]> {
-  return invoke<[number, number]>("copy_primary_screen");
+/** Capture le moniteur actif et copie l'image dans le presse-papier. */
+export function copyScreen(): Promise<[number, number]> {
+  return invoke<[number, number]>("copy_screen");
+}
+
+/** Masque la fenêtre d'aperçu (Rust détient la fenêtre). */
+export function hidePreview(): Promise<void> {
+  return invoke<void>("hide_preview");
+}
+
+/** Enregistre la capture dans le dossier configuré ; renvoie le chemin final. */
+export function saveCapture(path: string): Promise<string> {
+  return invoke<string>("save_capture", { path });
 }
 
 /** Format de fichier d'export. */

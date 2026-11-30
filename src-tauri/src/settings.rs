@@ -79,6 +79,12 @@ impl Settings {
             hotkeys: Hotkeys::default(),
         }
     }
+
+    /// Charge les réglages persistés, ou retombe sur les valeurs par défaut si
+    /// le fichier est illisible (on ne bloque jamais le démarrage).
+    pub fn load_or_default(app: &tauri::AppHandle) -> Self {
+        load(app).unwrap_or_else(|_| Settings::defaults(app))
+    }
 }
 
 /// Charge les réglages persistés, ou écrit et renvoie les valeurs par défaut au

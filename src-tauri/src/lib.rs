@@ -12,6 +12,8 @@ mod commands;
 mod error;
 #[allow(dead_code)] // Noms d'événements branchés au jalon D (aperçu/raccourcis).
 mod events;
+mod hotkeys;
+mod preview;
 mod settings;
 mod tray;
 
@@ -34,6 +36,7 @@ pub fn run() {
             }
         }))
         .plugin(tauri_plugin_store::Builder::default().build())
+        .plugin(tauri_plugin_global_shortcut::Builder::new().build())
         .plugin(tauri_plugin_opener::init())
         .setup(|app| {
             // Les fenêtres déclarées dans `tauri.conf.json` existent déjà ici.
@@ -46,10 +49,17 @@ pub fn run() {
                 // Remplace l'icône par défaut (Tauri) par notre logo.
                 let icon = tauri::image::Image::from_bytes(WINDOW_ICON)?;
                 window.set_icon(icon)?;
+
+                // La fenêtre principale ne doit jamais apparaître dans une
+                // capture d'écran de l'application (WDA_EXCLUDEFROMCAPTURE).
+                let _ = window.set_content_protected(true);
             }
 
             // Icône de la barre système + menu (jalon B2).
             crate::tray::init(app)?;
+
+            // Raccourcis globaux (jalon D4).
+            crate::hotkeys::init(app)?;
 
             Ok(())
         })
@@ -57,8 +67,10 @@ pub fn run() {
             commands::ping,
             commands::list_monitors,
             commands::monitor_under_cursor,
-            commands::capture_primary_screen,
-            commands::copy_primary_screen,
+            commands::capture_screen,
+            commands::copy_screen,
+            commands::hide_preview,
+            commands::save_capture,
             commands::get_settings,
             commands::set_settings,
         ])

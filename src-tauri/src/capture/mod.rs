@@ -14,6 +14,8 @@ pub mod encode;
 pub mod monitor;
 pub mod screen;
 
+use crate::capture::monitor::MonitorInfo;
+use crate::capture::screen::GdiCapturer;
 use crate::error::AppResult;
 
 /// Rectangle en **pixels physiques**, exprimé dans le repère du bureau virtuel
@@ -57,4 +59,20 @@ impl CaptureImage {
 pub trait Capturer {
     /// Capture une région de l'écran et renvoie ses pixels bruts.
     fn capture_region(&self, region: CaptureRegion) -> AppResult<CaptureImage>;
+}
+
+/// Capture le moniteur **sous le curseur** (« moniteur actif », décision
+/// Phase 1 §2) et renvoie l'image **avec** les métadonnées du moniteur.
+///
+/// Le `MonitorInfo` sert ensuite à positionner l'aperçu flottant.
+pub fn active_image() -> AppResult<(CaptureImage, MonitorInfo)> {
+    let monitor = monitor::under_cursor()?;
+    let region = CaptureRegion {
+        x: monitor.x,
+        y: monitor.y,
+        width: monitor.width,
+        height: monitor.height,
+    };
+    let image = GdiCapturer.capture_region(region)?;
+    Ok((image, monitor))
 }

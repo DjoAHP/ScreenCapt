@@ -1,8 +1,11 @@
 import { useEffect, useState } from "react";
 import { convertFileSrc } from "@tauri-apps/api/core";
 import {
-  capturePrimaryScreen,
-  copyPrimaryScreen,
+  // Les noms locaux `captureScreen`/`copyScreen` existent déjà dans le
+  // composant (et pilotent l'UI) : on aliase les commandes importées pour
+  // éviter toute collision.
+  captureScreen as captureScreenCmd,
+  copyScreen as copyScreenCmd,
   getSettings,
   listMonitors,
   monitorUnderCursor,
@@ -53,7 +56,7 @@ function App() {
 
   async function captureScreen() {
     try {
-      setCapture(await capturePrimaryScreen());
+      setCapture(await captureScreenCmd());
       setError("");
     } catch (e) {
       setError(String(e));
@@ -62,7 +65,7 @@ function App() {
 
   async function copyScreen() {
     try {
-      const [w, h] = await copyPrimaryScreen();
+      const [w, h] = await copyScreenCmd();
       setCopied(`Copié ✓ (${w} × ${h}) — colle avec Ctrl+V dans Paint`);
       setError("");
     } catch (e) {
@@ -149,7 +152,7 @@ function App() {
           onClick={captureScreen}
           className="rounded-[10px] border border-white/15 bg-white/5 px-4 py-2 text-[13px] font-semibold text-ink transition hover:bg-white/10 active:scale-[0.98]"
         >
-          Capturer l'écran principal
+          Capturer l'écran (moniteur actif)
         </button>
         <button
           type="button"
