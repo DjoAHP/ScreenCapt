@@ -45,22 +45,7 @@ pub fn monitor_under_cursor() -> AppResult<MonitorInfo> {
 /// ce qui permet au front de l'afficher via `convertFileSrc`.
 #[tauri::command]
 pub fn capture_primary_screen() -> AppResult<CaptureResult> {
-    // Récupère le moniteur principal dans la liste (repli : le premier).
-    let monitors = monitor::list()?;
-    let target = monitors
-        .iter()
-        .find(|m| m.is_primary)
-        .or_else(|| monitors.first())
-        .ok_or_else(|| AppError::Message("Aucun moniteur détecté.".into()))?;
-
-    let region = CaptureRegion {
-        x: target.x,
-        y: target.y,
-        width: target.width,
-        height: target.height,
-    };
-
-    let image = GdiCapturer.capture_region(region)?;
+    let image = capture_primary_image()?;
 
     // Nom unique (horodatage en nanosecondes) : évite que la WebView ne
     // réaffiche une image mise en cache sous le même chemin.
@@ -77,4 +62,37 @@ pub fn capture_primary_screen() -> AppResult<CaptureResult> {
         width: image.width,
         height: image.height,
     })
+}
+
+/// Capture le moniteur principal et **copie l'image dans le presse-papier**
+/// (C5). Renvoie les dimensions de la capture pour confirmation côté front.
+#[tauri::command]
+pub fn copy_primary_screen() -> AppResult<(i32, i32)> {
+    let image = capture_primary_image()?;
+    let (w, h) = (image.width, image.height);
+    crate::clipboard::copy_image(&image)?;
+    Ok((w, h))
+}
+
+/// Capture le moniteur principal (C2) et renvoie les pixels en mémoire.
+///
+/// Logique partagée par les commandes de capture : on isole ici la sélection du
+/// moniteur et l'appel au moteur GDI.
+fn capture_primary_image() -> AppResult<crate::capture::CaptureImage> {
+    // Récupère le moniteur principal dans la liste (repli : le premier).
+    let monitors = monitor::list()?;
+    let target = monitors
+        .iter()
+        .find(|m| m.is_primary)
+        .or_else(|| monitors.first())
+        .ok_or_else(|| AppError::Message("Aucun moniteur détecté.".into()))?;
+
+    let region = CaptureRegion {
+        x: target.x,
+        y: target.y,
+        width: target.width,
+        height: target.height,
+    };
+
+    GdiCapturer.capture_region(region)
 }

@@ -42,3 +42,8 @@ export function monitorUnderCursor(): Promise<MonitorInfo> {
 export function capturePrimaryScreen(): Promise<CaptureResult> {
   return invoke<CaptureResult>("capture_primary_screen");
 }
+
+/** Capture l'écran principal et copie l'image dans le presse-papier. */
+export function copyPrimaryScreen(): Promise<[number, number]> {
+  return invoke<[number, number]>("copy_primary_screen");
+}

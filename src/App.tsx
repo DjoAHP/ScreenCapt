@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { convertFileSrc } from "@tauri-apps/api/core";
 import {
   capturePrimaryScreen,
+  copyPrimaryScreen,
   listMonitors,
   monitorUnderCursor,
   ping,
@@ -18,6 +19,7 @@ function App() {
   const [monitors, setMonitors] = useState<MonitorInfo[]>([]);
   const [active, setActive] = useState<MonitorInfo | null>(null);
   const [capture, setCapture] = useState<CaptureResult | null>(null);
+  const [copied, setCopied] = useState("");
   const [error, setError] = useState("");
 
   // Au montage : on interroge le backend.
@@ -42,6 +44,16 @@ function App() {
   async function captureScreen() {
     try {
       setCapture(await capturePrimaryScreen());
+      setError("");
+    } catch (e) {
+      setError(String(e));
+    }
+  }
+
+  async function copyScreen() {
+    try {
+      const [w, h] = await copyPrimaryScreen();
+      setCopied(`Copié ✓ (${w} × ${h}) — colle avec Ctrl+V dans Paint`);
       setError("");
     } catch (e) {
       setError(String(e));
@@ -111,11 +123,19 @@ function App() {
         >
           Capturer l'écran principal
         </button>
+        <button
+          type="button"
+          onClick={copyScreen}
+          className="rounded-[10px] border border-white/15 bg-white/5 px-4 py-2 text-[13px] font-semibold text-ink transition hover:bg-white/10 active:scale-[0.98]"
+        >
+          Capturer &amp; copier
+        </button>
         {active && (
           <span className="text-[13px] text-success">
             → {active.name} ({Math.round(active.scale * 100)} %)
           </span>
         )}
+        {copied && <span className="text-[13px] text-success">{copied}</span>}
       </div>
 
       {capture && (
