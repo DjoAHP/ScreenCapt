@@ -21,6 +21,7 @@ pub fn run() {
             commands::ping,
             commands::list_monitors,
             commands::monitor_under_cursor,
+            commands::capture_primary_screen,
         ])
         .run(tauri::generate_context!())
         .expect("erreur au lancement de ScreenCapt");

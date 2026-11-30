@@ -37,3 +37,8 @@ export function listMonitors(): Promise<MonitorInfo[]> {
 export function monitorUnderCursor(): Promise<MonitorInfo> {
   return invoke<MonitorInfo>("monitor_under_cursor");
 }
+
+/** Capture l'écran principal et renvoie le chemin du PNG + ses dimensions. */
+export function capturePrimaryScreen(): Promise<CaptureResult> {
+  return invoke<CaptureResult>("capture_primary_screen");
+}

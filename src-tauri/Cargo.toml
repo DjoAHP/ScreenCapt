@@ -17,10 +17,15 @@ crate-type = ["staticlib", "cdylib", "rlib"]
 tauri-build = { version = "2", features = [] }
 
 [dependencies]
-tauri = { version = "2", features = [] }
+# `protocol-asset` autorise le front à afficher des fichiers locaux via une URL
+# `asset://` (utilisé pour prévisualiser la capture depuis son chemin).
+tauri = { version = "2", features = ["protocol-asset"] }
 tauri-plugin-opener = "2"
 serde = { version = "1", features = ["derive"] }
 serde_json = "1"
+
+# Décodage/encodage d'images (PNG, JPEG…). On n'active que ce qui est utile.
+image = { version = "0.25", default-features = false, features = ["png"] }
 
 # API Windows natives (Win32). Le projet est Windows-only (v1) → dépendance
 # inconditionnelle. On active uniquement les modules utilisés (compilation plus

@@ -3,8 +3,21 @@
 //! Aucune logique métier ici : on délègue aux modules dédiés (`capture`,
 //! `storage`, `settings`…). Cela garde la logique testable hors WebView.
 
+use serde::Serialize;
+
 use crate::capture::monitor::{self, MonitorInfo};
-use crate::error::AppResult;
+use crate::capture::screen::GdiCapturer;
+use crate::capture::{encode, CaptureRegion, Capturer};
+use crate::error::{AppError, AppResult};
+
+/// Résultat d'une capture renvoyé au frontend.
+#[derive(Debug, Serialize)]
+pub struct CaptureResult {
+    /// Chemin absolu du fichier PNG écrit sur le disque.
+    pub path: String,
+    pub width: i32,
+    pub height: i32,
+}
 
 /// Vérifie que la liaison front ↔ back est opérationnelle.
 #[tauri::command]
@@ -22,4 +35,46 @@ pub fn list_monitors() -> AppResult<Vec<MonitorInfo>> {
 #[tauri::command]
 pub fn monitor_under_cursor() -> AppResult<MonitorInfo> {
     monitor::under_cursor()
+}
+
+/// Capture le moniteur principal et enregistre le résultat dans un PNG
+/// temporaire, dont on renvoie le chemin et les dimensions.
+///
+/// Étape C2 (capture GDI) + C3 (encodage PNG) réunies. Le fichier est placé
+/// dans le dossier temporaire système (autorisé par `assetProtocol.scope`),
+/// ce qui permet au front de l'afficher via `convertFileSrc`.
+#[tauri::command]
+pub fn capture_primary_screen() -> AppResult<CaptureResult> {
+    // Récupère le moniteur principal dans la liste (repli : le premier).
+    let monitors = monitor::list()?;
+    let target = monitors
+        .iter()
+        .find(|m| m.is_primary)
+        .or_else(|| monitors.first())
+        .ok_or_else(|| AppError::Message("Aucun moniteur détecté.".into()))?;
+
+    let region = CaptureRegion {
+        x: target.x,
+        y: target.y,
+        width: target.width,
+        height: target.height,
+    };
+
+    let image = GdiCapturer.capture_region(region)?;
+
+    // Nom unique (horodatage en nanosecondes) : évite que la WebView ne
+    // réaffiche une image mise en cache sous le même chemin.
+    let stamp = std::time::SystemTime::now()
+        .duration_since(std::time::UNIX_EPOCH)
+        .map(|d| d.as_nanos())
+        .unwrap_or(0);
+    let path = std::env::temp_dir().join(format!("screencapt-{stamp}.png"));
+
+    encode::save_png(&image, &path)?;
+
+    Ok(CaptureResult {
+        path: path.to_string_lossy().into_owned(),
+        width: image.width,
+        height: image.height,
+    })
 }

@@ -1,8 +1,11 @@
 import { useEffect, useState } from "react";
+import { convertFileSrc } from "@tauri-apps/api/core";
 import {
+  capturePrimaryScreen,
   listMonitors,
   monitorUnderCursor,
   ping,
+  type CaptureResult,
   type MonitorInfo,
 } from "./lib/tauri";
 
@@ -14,6 +17,7 @@ function App() {
   const [backend, setBackend] = useState("");
   const [monitors, setMonitors] = useState<MonitorInfo[]>([]);
   const [active, setActive] = useState<MonitorInfo | null>(null);
+  const [capture, setCapture] = useState<CaptureResult | null>(null);
   const [error, setError] = useState("");
 
   // Au montage : on interroge le backend.
@@ -29,6 +33,15 @@ function App() {
   async function detectUnderCursor() {
     try {
       setActive(await monitorUnderCursor());
+      setError("");
+    } catch (e) {
+      setError(String(e));
+    }
+  }
+
+  async function captureScreen() {
+    try {
+      setCapture(await capturePrimaryScreen());
       setError("");
     } catch (e) {
       setError(String(e));
@@ -91,12 +104,32 @@ function App() {
         >
           Moniteur sous le curseur
         </button>
+        <button
+          type="button"
+          onClick={captureScreen}
+          className="rounded-[10px] border border-white/15 bg-white/5 px-4 py-2 text-[13px] font-semibold text-ink transition hover:bg-white/10 active:scale-[0.98]"
+        >
+          Capturer l'écran principal
+        </button>
         {active && (
           <span className="text-[13px] text-success">
             → {active.name} ({Math.round(active.scale * 100)} %)
           </span>
         )}
       </div>
+
+      {capture && (
+        <section className="mx-auto mt-5 max-w-3xl">
+          <p className="mb-2 text-[12px] text-muted">
+            PNG : {capture.width} × {capture.height} · {capture.path}
+          </p>
+          <img
+            src={convertFileSrc(capture.path)}
+            alt="Capture de l'écran principal"
+            className="w-full rounded-[10px] border border-white/14"
+          />
+        </section>
+      )}
 
       {error && (
         <p className="mx-auto mt-4 max-w-3xl text-[13px] text-danger">
