@@ -1,0 +1,100 @@
+<h2>Design system — socle visuel sombre (glassmorphism)</h2>
+<p class="subtitle">Voici les fondations proposées : palette, verre, typographie, rayons, composants. Choisis ta <b>couleur d'accent</b> parmi les trois propositions, et dis-moi ce que tu veux ajuster.</p>
+
+<style>
+.ds{background:#0B0D12;border:1px solid rgba(255,255,255,.08);border-radius:18px;padding:20px;color:#E7EAF3;font-family:system-ui,-apple-system,"Segoe UI",sans-serif}
+.ds h3{font-size:.95rem;margin:22px 0 10px;color:#E7EAF3;letter-spacing:.01em}
+.ds h3:first-child{margin-top:0}
+.ds .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
+.sw{border-radius:11px;padding:9px;border:1px solid rgba(255,255,255,.09);background:rgba(255,255,255,.03);font-size:10.5px;line-height:1.3}
+.sw .chip{height:36px;border-radius:8px;margin-bottom:7px;border:1px solid rgba(255,255,255,.12)}
+.sw b{font-weight:600}
+.sw code{color:#9AA3B5;font-size:10px}
+.acc{cursor:pointer;border-radius:12px;padding:12px;border:2px solid rgba(255,255,255,.10);background:rgba(255,255,255,.03);transition:.15s}
+.acc:hover{border-color:rgba(255,255,255,.3)}
+.acc.selected{border-color:#fff;background:rgba(255,255,255,.10)}
+.acc .dot{height:44px;border-radius:9px;margin-bottom:8px}
+.acc b{font-size:12px}
+.acc small{display:block;color:#9AA3B5;font-size:10px}
+.glass-demo{position:relative;border-radius:14px;overflow:hidden;padding:26px;margin-top:4px;background:radial-gradient(circle at 20% 20%,#2b3a6b,#0b1020 70%)}
+.glass-demo::after{content:"";position:absolute;right:-30px;top:-30px;width:140px;height:140px;border-radius:50%;background:#7C6BFF;filter:blur(40px);opacity:.6}
+.glass{position:relative;z-index:1;background:rgba(255,255,255,.07);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);border:1px solid rgba(255,255,255,.16);border-radius:16px;padding:14px 16px;box-shadow:0 12px 40px rgba(0,0,0,.5),inset 0 1px 0 rgba(255,255,255,.14)}
+.type-row{display:flex;align-items:baseline;gap:14px;border-bottom:1px solid rgba(255,255,255,.07);padding:8px 0}
+.type-row .tag{width:70px;color:#9AA3B5;font-size:10px;flex-shrink:0}
+.tok{display:grid;grid-template-columns:repeat(auto-fit,minmax(90px,1fr));gap:8px}
+.tok .t{background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.08);border-radius:9px;padding:8px;font-size:10px;text-align:center;color:#9AA3B5}
+.btn{border:none;border-radius:10px;padding:8px 14px;font-size:12px;cursor:pointer;font-weight:500}
+.btn-primary{background:#6C7BFF;color:#fff}
+.btn-ghost{background:rgba(255,255,255,.08);color:#E7EAF3;border:1px solid rgba(255,255,255,.14)}
+.iconbtn{width:34px;height:34px;border-radius:50%;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.14);color:#E7EAF3;display:inline-flex;align-items:center;justify-content:center}
+.ds input{background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.14);border-radius:9px;padding:8px 11px;color:#E7EAF3;font-size:12px;width:100%}
+.badge{background:rgba(52,211,153,.15);color:#34D399;border:1px solid rgba(52,211,153,.3);border-radius:999px;padding:3px 10px;font-size:10px}
+.sample-row{display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+</style>
+
+<div class="ds">
+
+  <h3>Palette</h3>
+  <div class="grid">
+    <div class="sw"><div class="chip" style="background:#0B0D12"></div><b>Fond</b><br><code>#0B0D12</code></div>
+    <div class="sw"><div class="chip" style="background:#14171F"></div><b>Surface</b><br><code>#14171F</code></div>
+    <div class="sw"><div class="chip" style="background:#1B1F2A"></div><b>Surface élevée</b><br><code>#1B1F2A</code></div>
+    <div class="sw"><div class="chip" style="background:rgba(255,255,255,.08)"></div><b>Verre</b><br><code>white 8%</code></div>
+    <div class="sw"><div class="chip" style="background:rgba(255,255,255,.14)"></div><b>Bordure</b><br><code>white 14%</code></div>
+    <div class="sw"><div class="chip" style="background:#E7EAF3"></div><b>Texte I</b><br><code>#E7EAF3</code></div>
+    <div class="sw"><div class="chip" style="background:#9AA3B5"></div><b>Texte II</b><br><code>#9AA3B5</code></div>
+    <div class="sw"><div class="chip" style="background:linear-gradient(90deg,#34D399,#FBBF24,#F87171)"></div><b>États</b><br><code>ok / warn / error</code></div>
+  </div>
+
+  <h3>Couleur d'accent — clique pour choisir</h3>
+  <div class="grid" style="grid-template-columns:repeat(3,1fr)">
+    <div class="acc" data-choice="indigo" onclick="toggleSelect(this)"><div class="dot" style="background:#6C7BFF"></div><b>Indigo</b><small>#6C7BFF · sobre, pro</small></div>
+    <div class="acc" data-choice="violet" onclick="toggleSelect(this)"><div class="dot" style="background:#8B6BFF"></div><b>Violet</b><small>#8B6BFF · moderne, créatif</small></div>
+    <div class="acc" data-choice="cyan" onclick="toggleSelect(this)"><div class="dot" style="background:#22C3E6"></div><b>Cyan</b><small>#22C3E6 · frais, tech</small></div>
+  </div>
+
+  <h3>Glassmorphism (sur fond coloré)</h3>
+  <div class="glass-demo">
+    <div class="glass">
+      <b style="font-size:13px">Carte en verre</b>
+      <p style="color:#C3CADB;font-size:11.5px;margin:4px 0 0">Fond translucide + flou d'arrière-plan + fine bordure claire + ombre douce.</p>
+    </div>
+  </div>
+
+  <h3>Typographie (system-ui, Inter envisagée)</h3>
+  <div class="type-row"><span class="tag">Display</span><span style="font-size:26px;font-weight:700">ScreenCapt</span></div>
+  <div class="type-row"><span class="tag">Titre H2</span><span style="font-size:18px;font-weight:600">Bibliothèque de captures</span></div>
+  <div class="type-row"><span class="tag">Corps</span><span style="font-size:13px;color:#C3CADB">Texte courant pour la description et les formulaires.</span></div>
+  <div class="type-row" style="border:none"><span class="tag">Légende</span><span style="font-size:11px;color:#9AA3B5">Métadonnées, horodatage, dimensions</span></div>
+
+  <h3>Rayons &amp; espacements</h3>
+  <div class="tok">
+    <div class="t">radius 8</div><div class="t">radius 12</div><div class="t">radius 16</div><div class="t">pill 999</div>
+    <div class="t">espace 4</div><div class="t">espace 8</div><div class="t">espace 12</div><div class="t">espace 16</div>
+  </div>
+
+  <h3>Composants</h3>
+  <div class="sample-row">
+    <button class="btn btn-primary">Capturer</button>
+    <button class="btn btn-ghost">Annuler</button>
+    <span class="iconbtn">✕</span>
+    <span class="badge">Copié ✓</span>
+  </div>
+  <div class="sample-row" style="margin-top:12px">
+    <input placeholder="Nom du fichier…" style="max-width:260px">
+  </div>
+  <div class="sample-row" style="margin-top:14px">
+    <div class="glass" style="flex:1;min-width:200px">
+      <b style="font-size:12px">Carte</b>
+      <p style="color:#9AA3B5;font-size:11px;margin:3px 0 0">Conteneur de contenu en verre.</p>
+    </div>
+    <div class="glass" style="flex:1;min-width:200px">
+      <b style="font-size:12px">Carte</b>
+      <p style="color:#9AA3B5;font-size:11px;margin:3px 0 0">Même socle, surface translucide.</p>
+    </div>
+  </div>
+
+</div>
+
+<p class="label" style="margin-top:1.5rem">À noter</p>
+<p class="subtitle" style="margin-bottom:0">Le flou (<code>backdrop-filter</code>) est nativement supporté par WebView2 sur Windows. L'accent choisi servira aux boutons, aux éléments actifs et aux surbrillances.</p>

@@ -1,0 +1,90 @@
+<h2>Quelle forme pour la barre flottante de capture ?</h2>
+<p class="subtitle">C'est le menu qui apparaît au raccourci principal, avec les modes : <b>Écran · Fenêtre · Zone · Différé</b>. Clique sur la disposition qui te semble la plus agréable à utiliser au quotidien.</p>
+
+<style>
+  .sc-stage{position:relative;width:100%;height:100%;background:radial-gradient(circle at 28% 18%, #24365c 0%, #101425 55%, #06070d 100%);overflow:hidden}
+  .sc-blob{position:absolute;border-radius:50%;filter:blur(34px);opacity:.55}
+  .sc-glass{background:rgba(255,255,255,.08);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border:1px solid rgba(255,255,255,.16);box-shadow:0 10px 34px rgba(0,0,0,.5), inset 0 1px 0 rgba(255,255,255,.14);color:#eef1f7}
+  .sc-btn{display:flex;flex-direction:column;align-items:center;gap:3px;font-size:8px;letter-spacing:.02em;color:#b9c2d4;padding:3px 5px}
+  .sc-btn svg{width:17px;height:17px;stroke:#dde5f2;fill:none;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
+  .sc-btn.active{background:rgba(90,150,255,.22);border-radius:10px;color:#fff}
+  .sc-btn.active svg{stroke:#8fb8ff}
+  .sc-sep-v{width:1px;align-self:stretch;background:rgba(255,255,255,.16);margin:3px 2px}
+  .sc-sep-h{height:1px;background:rgba(255,255,255,.16);margin:2px 3px}
+  .sc-cap{position:absolute;left:50%;bottom:12%;transform:translateX(-50%);font-size:8px;color:#7b879b;white-space:nowrap}
+</style>
+
+<div class="cards">
+
+  <!-- A — Barre horizontale haut-centrée -->
+  <div class="card" data-choice="a" onclick="toggleSelect(this)">
+    <div class="card-image" style="aspect-ratio:16/10">
+      <div class="sc-stage">
+        <div class="sc-blob" style="width:120px;height:120px;left:-24px;top:-24px;background:#3b6cff"></div>
+        <div class="sc-blob" style="width:100px;height:100px;right:-16px;bottom:-24px;background:#a855f7"></div>
+        <div class="sc-glass" style="position:absolute;top:16px;left:50%;transform:translateX(-50%);display:flex;align-items:center;gap:6px;padding:8px 11px;border-radius:16px">
+          <div class="sc-btn"><svg viewBox="0 0 20 20"><rect x="2.5" y="3.5" width="15" height="10" rx="1.5"/><line x1="7" y1="16.5" x2="13" y2="16.5"/></svg>Écran</div>
+          <div class="sc-btn"><svg viewBox="0 0 20 20"><rect x="3" y="4" width="14" height="12" rx="1.5"/><line x1="3" y1="8" x2="17" y2="8"/></svg>Fen.</div>
+          <div class="sc-btn active"><svg viewBox="0 0 20 20"><path d="M7 2.5v10.5h10.5"/><path d="M2.5 7h10.5v10.5"/></svg>Zone</div>
+          <div class="sc-btn"><svg viewBox="0 0 20 20"><circle cx="10" cy="11" r="6"/><line x1="10" y1="11" x2="10" y2="7.5"/><line x1="8" y1="2.5" x2="12" y2="2.5"/></svg>Différé</div>
+          <div class="sc-sep-v"></div>
+          <div class="sc-btn"><svg viewBox="0 0 20 20"><line x1="6" y1="6" x2="14" y2="14"/><line x1="14" y1="6" x2="6" y2="14"/></svg></div>
+        </div>
+        <div class="sc-cap">Pill compacte, toujours au même endroit (haut-centre)</div>
+      </div>
+    </div>
+    <div class="card-body">
+      <h3>A — Barre horizontale (haut-centrée)</h3>
+      <p>Prévisible, discrète, toujours au même endroit. Idéale si tu aimes un geste constant et rapide.</p>
+    </div>
+  </div>
+
+  <!-- B — Dock vertical côté gauche -->
+  <div class="card" data-choice="b" onclick="toggleSelect(this)">
+    <div class="card-image" style="aspect-ratio:16/10">
+      <div class="sc-stage">
+        <div class="sc-blob" style="width:120px;height:120px;right:-20px;top:-20px;background:#0ea5e9"></div>
+        <div class="sc-blob" style="width:110px;height:110px;left:-20px;bottom:-24px;background:#8b5cf6"></div>
+        <div class="sc-glass" style="position:absolute;left:16px;top:50%;transform:translateY(-50%);display:flex;flex-direction:column;align-items:center;gap:5px;padding:10px 8px;border-radius:16px">
+          <div class="sc-btn"><svg viewBox="0 0 20 20"><rect x="2.5" y="3.5" width="15" height="10" rx="1.5"/><line x1="7" y1="16.5" x2="13" y2="16.5"/></svg></div>
+          <div class="sc-btn"><svg viewBox="0 0 20 20"><rect x="3" y="4" width="14" height="12" rx="1.5"/><line x1="3" y1="8" x2="17" y2="8"/></svg></div>
+          <div class="sc-btn active"><svg viewBox="0 0 20 20"><path d="M7 2.5v10.5h10.5"/><path d="M2.5 7h10.5v10.5"/></svg></div>
+          <div class="sc-btn"><svg viewBox="0 0 20 20"><circle cx="10" cy="11" r="6"/><line x1="10" y1="11" x2="10" y2="7.5"/><line x1="8" y1="2.5" x2="12" y2="2.5"/></svg></div>
+          <div class="sc-sep-h" style="width:70%"></div>
+          <div class="sc-btn"><svg viewBox="0 0 20 20"><line x1="6" y1="6" x2="14" y2="14"/><line x1="14" y1="6" x2="6" y2="14"/></svg></div>
+        </div>
+        <div class="sc-cap">Dock vertical ancré sur un bord de l'écran</div>
+      </div>
+    </div>
+    <div class="card-body">
+      <h3>B — Dock vertical (bord gauche)</h3>
+      <p>Reste « accroché » à un bord, prêt à l'emploi. Bon pour un usage très fréquent, mais occupe un bord de l'écran.</p>
+    </div>
+  </div>
+
+  <!-- C — Carte contextuelle près du curseur -->
+  <div class="card" data-choice="c" onclick="toggleSelect(this)">
+    <div class="card-image" style="aspect-ratio:16/10">
+      <div class="sc-stage">
+        <div class="sc-blob" style="width:120px;height:120px;left:40%;top:-30px;background:#f43f5e"></div>
+        <div class="sc-blob" style="width:110px;height:110px;right:-20px;bottom:-24px;background:#22d3ee"></div>
+        <div class="sc-glass" style="position:absolute;left:52%;top:26%;display:grid;grid-template-columns:1fr 1fr;gap:4px;padding:11px;border-radius:14px;width:140px">
+          <div class="sc-btn"><svg viewBox="0 0 20 20"><rect x="2.5" y="3.5" width="15" height="10" rx="1.5"/><line x1="7" y1="16.5" x2="13" y2="16.5"/></svg>Écran</div>
+          <div class="sc-btn"><svg viewBox="0 0 20 20"><rect x="3" y="4" width="14" height="12" rx="1.5"/><line x1="3" y1="8" x2="17" y2="8"/></svg>Fenêtre</div>
+          <div class="sc-btn active"><svg viewBox="0 0 20 20"><path d="M7 2.5v10.5h10.5"/><path d="M2.5 7h10.5v10.5"/></svg>Zone</div>
+          <div class="sc-btn"><svg viewBox="0 0 20 20"><circle cx="10" cy="11" r="6"/><line x1="10" y1="11" x2="10" y2="7.5"/><line x1="8" y1="2.5" x2="12" y2="2.5"/></svg>Différé</div>
+        </div>
+        <svg viewBox="0 0 24 24" style="position:absolute;left:calc(52% - 6px);top:calc(26% + 92px);width:20px;height:20px;filter:drop-shadow(0 2px 3px rgba(0,0,0,.6))"><path d="M4 2l14 8.5-6 .8 3.5 6.2-2.7 1.4-3.4-6.1-4.2 4z" fill="#fff" stroke="#111" stroke-width="1"/></svg>
+        <div class="sc-cap">Apparaît juste à côté du curseur, là où tu es</div>
+      </div>
+    </div>
+    <div class="card-body">
+      <h3>C — Carte contextuelle (près du curseur)</h3>
+      <p>Se déplace avec le curseur, options plus lisibles (libellés). Très fluide, mais position moins prévisible.</p>
+    </div>
+  </div>
+
+</div>
+
+<p class="label" style="margin-top:1.5rem">À noter</p>
+<p class="subtitle" style="margin-bottom:0">Quelle que soit la forme, le comportement « hybride » choisi reste : un raccourci par mode (accès direct) <b>+</b> cette barre flottante. Le design fin (icônes, couleurs, taille) viendra plus tard.</p>

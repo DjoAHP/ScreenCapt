@@ -1,0 +1,67 @@
+<h2>Architecture logicielle — ScreenCapt</h2>
+<p class="subtitle">Vue d'ensemble : 4 fenêtres (frontend React) au-dessus d'un backend Rust, lui-même au-dessus des API Windows et du stockage.</p>
+
+<style>
+.ar-wrap{display:flex;flex-direction:column;gap:14px}
+.ar-layer{border:1px dashed rgba(130,130,140,.4);border-radius:12px;padding:12px 12px 10px;position:relative;margin-top:6px}
+.ar-layer .ar-title{position:absolute;top:-9px;left:14px;background:var(--bg-primary);padding:0 7px;font-size:10px;letter-spacing:.07em;text-transform:uppercase;color:var(--text-secondary)}
+.ar-row{display:flex;gap:8px;flex-wrap:wrap}
+.ar-box{flex:1 1 130px;background:var(--bg-secondary);border:1px solid var(--border);border-radius:9px;padding:8px 10px;font-size:11px;line-height:1.35}
+.ar-box b{display:block;font-size:12px;margin-bottom:2px}
+.ar-box small{color:var(--text-secondary);font-size:10px}
+.ar-arrow{text-align:center;font-size:11px;color:var(--text-secondary)}
+.ar-arrow span{display:inline-block;border:1px solid var(--border);border-radius:8px;padding:4px 10px;background:var(--bg-secondary)}
+.ar-accent{border-left:3px solid var(--accent)}
+.ar-green{border-left:3px solid var(--success)}
+</style>
+
+<div class="ar-wrap">
+
+  <div class="ar-layer">
+    <div class="ar-title">Frontend · React + TypeScript + Tailwind</div>
+    <div class="ar-row">
+      <div class="ar-box ar-accent"><b>Fenêtre principale</b><small>Accueil · Bibliothèque · Préférences</small></div>
+      <div class="ar-box ar-accent"><b>Overlay de sélection</b><small>Plein écran, écran gelé, loupe</small></div>
+      <div class="ar-box ar-accent"><b>Aperçu flottant</b><small>Post-capture, actions rapides</small></div>
+      <div class="ar-box ar-accent"><b>Éditeur</b><small>Annotation plein cadre</small></div>
+    </div>
+  </div>
+
+  <div class="ar-arrow"><span>IPC Tauri&nbsp;&nbsp;⟵&nbsp;&nbsp;<b>commandes</b> (invoke) &nbsp;·&nbsp; <b>événements</b> (emit) &nbsp;⟶</span></div>
+
+  <div class="ar-layer">
+    <div class="ar-title">Backend · Rust (Tauri 2)</div>
+    <div class="ar-row">
+      <div class="ar-box ar-green"><b>capture/</b><small>trait Capturer · screen · window · monitor (DPI)</small></div>
+      <div class="ar-box ar-green"><b>overlay</b><small>créer / positionner / détruire</small></div>
+      <div class="ar-box ar-green"><b>hotkeys</b><small>raccourcis globaux</small></div>
+      <div class="ar-box ar-green"><b>tray</b><small>icône + menu</small></div>
+    </div>
+    <div class="ar-row" style="margin-top:8px">
+      <div class="ar-box ar-green"><b>clipboard</b><small>copie image</small></div>
+      <div class="ar-box ar-green"><b>export</b><small>PNG / JPEG / WebP (image crate)</small></div>
+      <div class="ar-box ar-green"><b>storage/</b><small>Library · db.rs (SQLite) · paths.rs</small></div>
+      <div class="ar-box ar-green"><b>settings</b><small>tauri-plugin-store</small></div>
+    </div>
+    <div class="ar-row" style="margin-top:8px">
+      <div class="ar-box"><b>commands.rs</b><small>couche mince exposée au front</small></div>
+      <div class="ar-box"><b>events.rs</b><small>capture-completed, settings-changed…</small></div>
+      <div class="ar-box"><b>error.rs</b><small>type d'erreur applicatif</small></div>
+    </div>
+  </div>
+
+  <div class="ar-arrow"><span>appels natifs&nbsp;&nbsp;⟵&nbsp;&nbsp;<b>crate windows</b>&nbsp;&nbsp;⟶</span></div>
+
+  <div class="ar-layer">
+    <div class="ar-title">Système Windows &amp; stockage</div>
+    <div class="ar-row">
+      <div class="ar-box"><b>API Windows</b><small>WGC · GDI BitBlt · PrintWindow · DWM · RegisterHotKey · Clipboard · Tray</small></div>
+      <div class="ar-box"><b>Base SQLite</b><small>%APPDATA%\ScreenCapt\ · métadonnées de la bibliothèque</small></div>
+      <div class="ar-box"><b>Fichiers</b><small>Images\ScreenCapt\ · captures exportées</small></div>
+    </div>
+  </div>
+
+</div>
+
+<p class="label" style="margin-top:1.5rem">Flux clé</p>
+<p class="subtitle" style="margin-bottom:0">Raccourci (Rust) → capture → écriture fichier → ouverture de l'aperçu → événement <code>capture-completed</code> → le front affiche l'image via <code>convertFileSrc</code>.</p>

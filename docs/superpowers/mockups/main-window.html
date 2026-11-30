@@ -1,0 +1,69 @@
+<h2>Maquette — Fenêtre principale (Accueil)</h2>
+<p class="subtitle">Première proposition pour l'espace principal : navigation latérale + capture rapide + captures récentes. Les couleurs reprennent le Design system (accent cyan). Dis-moi ce que tu ajusterais.</p>
+
+<style>
+.mw{background:#0B0D12;border:1px solid rgba(255,255,255,.10);border-radius:16px;overflow:hidden;color:#E7EAF3;font-family:system-ui,sans-serif;box-shadow:0 20px 60px rgba(0,0,0,.5)}
+.mw-tb{display:flex;align-items:center;gap:8px;padding:9px 14px;background:rgba(255,255,255,.04);border-bottom:1px solid rgba(255,255,255,.08);font-size:12px;color:#9AA3B5}
+.mw-dot{width:11px;height:11px;border-radius:50%}
+.mw-body{display:grid;grid-template-columns:210px 1fr;min-height:430px}
+.mw-side{background:rgba(255,255,255,.03);border-right:1px solid rgba(255,255,255,.07);padding:16px 12px;display:flex;flex-direction:column;gap:6px}
+.mw-logo{display:flex;align-items:center;gap:9px;font-weight:700;font-size:14px;padding:6px 8px 14px}
+.mw-logo .mark{width:22px;height:22px;border-radius:7px;background:linear-gradient(135deg,#22C3E6,#6C7BFF);box-shadow:0 0 16px rgba(34,195,230,.5)}
+.mw-nav{display:flex;align-items:center;gap:10px;padding:9px 11px;border-radius:10px;font-size:12.5px;color:#9AA3B5}
+.mw-nav.active{background:rgba(34,195,230,.14);color:#fff;border:1px solid rgba(34,195,230,.3)}
+.mw-nav .ic{width:16px;height:16px;stroke:currentColor;fill:none;stroke-width:1.6}
+.mw-content{padding:22px 24px;overflow:hidden}
+.mw-h1{font-size:20px;font-weight:700;margin-bottom:2px}
+.mw-sub{color:#9AA3B5;font-size:12px;margin-bottom:18px}
+.mw-actions{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:24px}
+.mw-act{background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.12);border-radius:14px;padding:14px;cursor:pointer;transition:.15s}
+.mw-act:hover{border-color:rgba(34,195,230,.5);background:rgba(34,195,230,.08)}
+.mw-act .ic{width:22px;height:22px;stroke:#22C3E6;fill:none;stroke-width:1.6;margin-bottom:8px}
+.mw-act b{display:block;font-size:13px}
+.mw-act small{color:#9AA3B5;font-size:11px}
+.mw-h2{font-size:12px;font-weight:600;color:#9AA3B5;text-transform:uppercase;letter-spacing:.05em;margin-bottom:10px}
+.mw-thumbs{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+.mw-thumb{border-radius:11px;overflow:hidden;border:1px solid rgba(255,255,255,.1);background:rgba(255,255,255,.04)}
+.mw-thumb .ph{height:78px;background:linear-gradient(135deg,#1e2436,#2a3350)}
+.mw-thumb:nth-child(2) .ph{background:linear-gradient(135deg,#20303a,#264a4e)}
+.mw-thumb:nth-child(3) .ph{background:linear-gradient(135deg,#2a2440,#3a2a55)}
+.mw-thumb:nth-child(4) .ph{background:linear-gradient(135deg,#1b2a2f,#22414a)}
+.mw-thumb .cap{padding:6px 8px;font-size:10px;color:#9AA3B5}
+</style>
+
+<div class="mw">
+  <div class="mw-tb">
+    <span class="mw-dot" style="background:#F87171"></span>
+    <span class="mw-dot" style="background:#FBBF24"></span>
+    <span class="mw-dot" style="background:#34D399"></span>
+    <span style="margin-left:10px">ScreenCapt</span>
+  </div>
+  <div class="mw-body">
+    <aside class="mw-side">
+      <div class="mw-logo"><span class="mark"></span> ScreenCapt</div>
+      <div class="mw-nav active"><svg class="ic" viewBox="0 0 24 24"><path d="M3 11l9-8 9 8"/><path d="M5 10v10h14V10"/></svg> Accueil</div>
+      <div class="mw-nav"><svg class="ic" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 9h18"/></svg> Bibliothèque</div>
+      <div class="mw-nav"><svg class="ic" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 3v3M12 18v3M3 12h3M18 12h3"/></svg> Préférences</div>
+      <div style="margin-top:auto;font-size:10px;color:#5b6478;padding:8px">v0.1 · SP1</div>
+    </aside>
+    <main class="mw-content">
+      <div class="mw-h1">Accueil</div>
+      <div class="mw-sub">Capture rapide et dernières captures</div>
+      <div class="mw-actions">
+        <div class="mw-act"><svg class="ic" viewBox="0 0 24 24"><path d="M8 3v13h13"/><path d="M3 8h13v13"/></svg><b>Zone</b><small>Ctrl+Shift+1</small></div>
+        <div class="mw-act"><svg class="ic" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 9h18"/></svg><b>Fenêtre</b><small>Ctrl+Shift+2</small></div>
+        <div class="mw-act"><svg class="ic" viewBox="0 0 24 24"><rect x="2" y="4" width="20" height="13" rx="2"/><path d="M8 20h8"/></svg><b>Écran</b><small>Ctrl+Shift+3</small></div>
+      </div>
+      <div class="mw-h2">Captures récentes</div>
+      <div class="mw-thumbs">
+        <div class="mw-thumb"><div class="ph"></div><div class="cap">1920×1080 · png</div></div>
+        <div class="mw-thumb"><div class="ph"></div><div class="cap">640×480 · png</div></div>
+        <div class="mw-thumb"><div class="ph"></div><div class="cap">1280×720 · webp</div></div>
+        <div class="mw-thumb"><div class="ph"></div><div class="cap">800×600 · png</div></div>
+      </div>
+    </main>
+  </div>
+</div>
+
+<p class="label" style="margin-top:1.5rem">Pistes d'itération possibles</p>
+<p class="subtitle" style="margin-bottom:0">Par ex. : déplacer la capture rapide dans une barre flottante (et alléger l'Accueil), passer la nav latérale en icônes seules, ajouter un compteur/statut en bas, ou un thème « densité ». Dis-moi tes préférences.</p>

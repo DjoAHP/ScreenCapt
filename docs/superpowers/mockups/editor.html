@@ -1,0 +1,89 @@
+<h2>Maquette — Éditeur d'annotation</h2>
+<p class="subtitle">Ouvert depuis l'aperçu (ou la bibliothèque). Outils retenus en SP2 : Flèche · Rectangle/ellipse · Texte · Stylo libre · Recadrage. Ici, un exemple avec quelques annotations posées.</p>
+
+<style>
+.ed{background:#0B0D12;border:1px solid rgba(255,255,255,.1);border-radius:16px;overflow:hidden;font-family:system-ui;color:#E7EAF3;box-shadow:0 20px 60px rgba(0,0,0,.5)}
+.ed-tb{display:flex;align-items:center;gap:10px;padding:9px 14px;background:rgba(255,255,255,.04);border-bottom:1px solid rgba(255,255,255,.08);font-size:12px;color:#9AA3B5}
+.ed-dot{width:11px;height:11px;border-radius:50%}
+.ed-bar{display:flex;align-items:center;gap:7px;padding:10px 14px;border-bottom:1px solid rgba(255,255,255,.07);flex-wrap:wrap}
+.ed-tool{width:34px;height:34px;border-radius:9px;display:inline-flex;align-items:center;justify-content:center;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.1);color:#C3CADB;cursor:pointer;transition:.15s}
+.ed-tool:hover{background:rgba(255,255,255,.1)}
+.ed-tool.active{background:rgba(34,195,230,.16);border-color:rgba(34,195,230,.45);color:#9fe9f8}
+.ed-tool svg{width:17px;height:17px;stroke:currentColor;fill:none;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.ed-sep{width:1px;height:24px;background:rgba(255,255,255,.12);margin:0 4px}
+.ed-swatch{width:20px;height:20px;border-radius:6px;border:2px solid rgba(255,255,255,.18);cursor:pointer}
+.ed-swatch.active{border-color:#fff}
+.ed-thick{height:26px;padding:0 9px;border-radius:8px;display:inline-flex;align-items:center;gap:2px;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.1);font-size:11px;color:#C3CADB}
+.ed-canvas{padding:26px;background:repeating-conic-gradient(#0f1218 0% 25%,#131722 0% 50%) 0 0/22px 22px;display:flex;align-items:center;justify-content:center;min-height:320px}
+.ed-img{position:relative;width:460px;height:258px;background:linear-gradient(135deg,#1e2436,#2a3350);border-radius:6px;border:1px solid rgba(255,255,255,.1);box-shadow:0 10px 40px rgba(0,0,0,.5);overflow:hidden}
+.ed-rect{position:absolute;left:56px;top:44px;width:150px;height:78px;border:2.5px solid #22C3E6;border-radius:4px}
+.ed-text{position:absolute;left:60px;top:132px;color:#22C3E6;font-size:13px;font-weight:600;text-shadow:0 1px 3px rgba(0,0,0,.6)}
+.ed-foot{display:flex;align-items:center;justify-content:space-between;padding:11px 14px;border-top:1px solid rgba(255,255,255,.07);font-size:11px;color:#9AA3B5}
+.ed-btn{border:none;border-radius:10px;padding:8px 14px;font-size:12px;cursor:pointer}
+.ed-primary{background:#22C3E6;color:#04121a;font-weight:600}
+.ed-ghost{background:rgba(255,255,255,.07);color:#E7EAF3;border:1px solid rgba(255,255,255,.14)}
+.ed-zoom{background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.12);border-radius:8px;padding:3px 9px}
+</style>
+
+<div class="ed">
+  <div class="ed-tb">
+    <span class="ed-dot" style="background:#F87171"></span>
+    <span class="ed-dot" style="background:#FBBF24"></span>
+    <span class="ed-dot" style="background:#34D399"></span>
+    <span style="margin-left:10px">Éditeur — capture_screen_04.png</span>
+  </div>
+
+  <div class="ed-bar">
+    <span class="ed-tool active" title="Flèche"><svg viewBox="0 0 24 24"><line x1="5" y1="19" x2="19" y2="5"/><polyline points="11 5 19 5 19 13"/></svg></span>
+    <span class="ed-tool" title="Rectangle"><svg viewBox="0 0 24 24"><rect x="4" y="5" width="16" height="14" rx="2"/></svg></span>
+    <span class="ed-tool" title="Ellipse"><svg viewBox="0 0 24 24"><ellipse cx="12" cy="12" rx="8" ry="6"/></svg></span>
+    <span class="ed-tool" title="Texte"><svg viewBox="0 0 24 24"><path d="M5 6h14M12 6v13M9 19h6"/></svg></span>
+    <span class="ed-tool" title="Stylo"><svg viewBox="0 0 24 24"><path d="M4 20c4-1 10-7 14-14"/><path d="M15 5l4 4"/></svg></span>
+    <span class="ed-tool" title="Recadrer"><svg viewBox="0 0 24 24"><path d="M7 3v14h14"/><path d="M3 7h14v14"/></svg></span>
+
+    <span class="ed-sep"></span>
+    <span class="ed-swatch active" style="background:#22C3E6"></span>
+    <span class="ed-swatch" style="background:#F87171"></span>
+    <span class="ed-swatch" style="background:#FBBF24"></span>
+    <span class="ed-swatch" style="background:#E7EAF3"></span>
+    <span class="ed-swatch" style="background:#34D399"></span>
+
+    <span class="ed-sep"></span>
+    <span class="ed-thick">Épaisseur ▾</span>
+    <span class="ed-thick">Taille 14 ▾</span>
+
+    <span class="ed-sep"></span>
+    <span class="ed-tool" title="Annuler"><svg viewBox="0 0 24 24"><polyline points="9 7 4 12 9 17"/><path d="M4 12h11a5 5 0 0 1 0 10h-2"/></svg></span>
+    <span class="ed-tool" title="Rétablir"><svg viewBox="0 0 24 24"><polyline points="15 7 20 12 15 17"/><path d="M20 12H9a5 5 0 0 0 0 10h2"/></svg></span>
+  </div>
+
+  <div class="ed-canvas">
+    <div class="ed-img">
+      <div class="ed-rect"></div>
+      <svg viewBox="0 0 460 258" style="position:absolute;inset:0;width:100%;height:100%">
+        <defs>
+          <marker id="ah" markerWidth="10" markerHeight="10" refX="7" refY="4" orient="auto">
+            <path d="M0,0 L8,4 L0,8 z" fill="#22C3E6"/>
+          </marker>
+        </defs>
+        <path d="M250 200 L150 110" stroke="#22C3E6" stroke-width="3" fill="none" marker-end="url(#ah)"/>
+      </svg>
+      <div class="ed-text">Ici, c'est important</div>
+    </div>
+  </div>
+
+  <div class="ed-foot">
+    <span>
+      <span class="ed-zoom">100 % ▾</span>
+      &nbsp;460 × 258
+    </span>
+    <span style="display:flex;gap:8px">
+      <button class="ed-btn ed-ghost">Annuler</button>
+      <button class="ed-btn ed-primary">Copier</button>
+      <button class="ed-btn ed-primary" style="background:#34D399">Enregistrer</button>
+    </span>
+  </div>
+</div>
+
+<p class="label" style="margin-top:1.5rem">À valider / ajuster</p>
+<p class="subtitle" style="margin-bottom:0">Par ex. : place des outils (barre haute vs latérale), couleurs par défaut, présence d'un zoom, action principale (Copier vs Enregistrer), ou l'ajout futur du flou/pixellisation.</p>
