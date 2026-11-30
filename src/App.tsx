@@ -63,12 +63,15 @@ function App() {
   return (
     <main className="min-h-full bg-canvas p-6 text-ink">
       <header className="mx-auto max-w-3xl">
-        <h1 className="text-2xl font-bold tracking-tight">
-          Screen<span className="text-accent">Capt</span>
-          <span className="ml-3 align-middle text-[12px] font-normal text-muted">
-            Jalon C — Capture écran
-          </span>
-        </h1>
+        <div className="flex items-center gap-3">
+          <img src="/logo.svg" alt="Logo ScreenCapt" className="h-10 w-10" />
+          <h1 className="text-2xl font-bold tracking-tight">
+            Screen<span className="text-accent">Capt</span>
+            <span className="ml-3 align-middle text-[12px] font-normal text-muted">
+              Jalon C — Capture écran
+            </span>
+          </h1>
+        </div>
         <p className="mt-1 text-[13px] text-muted">
           Backend : {backend || "…"} · {monitors.length} moniteur(s) détecté(s)
         </p>

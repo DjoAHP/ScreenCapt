@@ -5,6 +5,7 @@
 //! de rester testable indépendamment de la WebView.
 
 mod capture;
+mod clipboard;
 mod commands;
 
 #[allow(dead_code)] // Variantes prévues pour les jalons suivants.
@@ -12,16 +13,38 @@ mod error;
 #[allow(dead_code)] // Noms d'événements branchés au jalon D (aperçu/raccourcis).
 mod events;
 
+use tauri::Manager;
+
+/// Logo embarqué dans le binaire. `include_bytes!` lit le fichier **à la
+/// compilation** et l'intègre : l'icône ne dépend donc pas de fichiers externes
+/// au runtime.
+const WINDOW_ICON: &[u8] = include_bytes!("../icons/128x128.png");
+
 /// Point d'entrée appelé par `main.rs` et par le runtime mobile de Tauri.
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
     tauri::Builder::default()
         .plugin(tauri_plugin_opener::init())
+        .setup(|app| {
+            // Les fenêtres déclarées dans `tauri.conf.json` existent déjà ici.
+            if let Some(window) = app.get_webview_window("main") {
+                // Titre « ScreenCapt vX.X.X ». La version vient de `package.json`
+                // (référencé par `version` dans `tauri.conf.json`).
+                let version = app.package_info().version.to_string();
+                window.set_title(&format!("ScreenCapt v{version}"))?;
+
+                // Remplace l'icône par défaut (Tauri) par notre logo.
+                let icon = tauri::image::Image::from_bytes(WINDOW_ICON)?;
+                window.set_icon(icon)?;
+            }
+            Ok(())
+        })
         .invoke_handler(tauri::generate_handler![
             commands::ping,
             commands::list_monitors,
             commands::monitor_under_cursor,
             commands::capture_primary_screen,
+            commands::copy_primary_screen,
         ])
         .run(tauri::generate_context!())
         .expect("erreur au lancement de ScreenCapt");
