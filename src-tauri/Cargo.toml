@@ -22,6 +22,16 @@ tauri-plugin-opener = "2"
 serde = { version = "1", features = ["derive"] }
 serde_json = "1"
 
+# API Windows natives (Win32). Le projet est Windows-only (v1) → dépendance
+# inconditionnelle. On active uniquement les modules utilisés (compilation plus
+# rapide, binaire plus petit) ; on ajoutera des features au fil des jalons.
+windows = { version = "0.62", features = [
+  "Win32_Foundation",
+  "Win32_Graphics_Gdi",
+  "Win32_UI_HiDpi",
+  "Win32_UI_WindowsAndMessaging",
+] }
+
 # Configuration d'optimisation pour la taille du binaire.
 # https://tauri.app/concept/size/#cargo-configuration
 [profile.release]

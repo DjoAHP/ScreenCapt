@@ -1,0 +1,39 @@
+// Accès typé au backend Rust (commandes Tauri).
+// Un seul endroit qui connaît les noms des commandes : le reste du front
+// importe ces fonctions, jamais `invoke` directement.
+
+import { invoke } from "@tauri-apps/api/core";
+
+/** Métadonnées d'un moniteur (miroir de `MonitorInfo` côté Rust). */
+export interface MonitorInfo {
+  handle: number;
+  name: string;
+  x: number;
+  y: number;
+  width: number;
+  height: number;
+  scale: number;
+  is_primary: boolean;
+}
+
+/** Résultat d'une capture (miroir de `CaptureResult` côté Rust, jalon C). */
+export interface CaptureResult {
+  path: string;
+  width: number;
+  height: number;
+}
+
+/** Vérifie la liaison front ↔ back. */
+export function ping(): Promise<string> {
+  return invoke<string>("ping");
+}
+
+/** Liste les moniteurs connectés. */
+export function listMonitors(): Promise<MonitorInfo[]> {
+  return invoke<MonitorInfo[]>("list_monitors");
+}
+
+/** Renvoie le moniteur sous le curseur de la souris. */
+export function monitorUnderCursor(): Promise<MonitorInfo> {
+  return invoke<MonitorInfo>("monitor_under_cursor");
+}

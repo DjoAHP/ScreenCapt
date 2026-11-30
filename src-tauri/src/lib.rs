@@ -4,9 +4,10 @@
 //! vit dans des modules dédiés (voir `docs/.../phase3-1-architecture.md`) afin
 //! de rester testable indépendamment de la WebView.
 
+mod capture;
 mod commands;
 
-#[allow(dead_code)] // Contrats utilisés dès les jalons suivants (B/C/D).
+#[allow(dead_code)] // Variantes prévues pour les jalons suivants.
 mod error;
 #[allow(dead_code)] // Noms d'événements branchés au jalon D (aperçu/raccourcis).
 mod events;
@@ -16,7 +17,11 @@ mod events;
 pub fn run() {
     tauri::Builder::default()
         .plugin(tauri_plugin_opener::init())
-        .invoke_handler(tauri::generate_handler![commands::ping])
+        .invoke_handler(tauri::generate_handler![
+            commands::ping,
+            commands::list_monitors,
+            commands::monitor_under_cursor,
+        ])
         .run(tauri::generate_context!())
         .expect("erreur au lancement de ScreenCapt");
 }
