@@ -53,6 +53,11 @@ export function hidePreview(): Promise<void> {
   return invoke<void>("hide_preview");
 }
 
+/** Enregistre la capture dans le dossier configuré ; renvoie le chemin final. */
+export function saveCapture(path: string): Promise<string> {
+  return invoke<string>("save_capture", { path });
+}
+
 /** Format de fichier d'export. */
 export type ExportFormat = "png" | "jpeg" | "webp";
 

@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { convertFileSrc } from "@tauri-apps/api/core";
 import { listen } from "@tauri-apps/api/event";
-import { hidePreview, type CaptureResult } from "../lib/tauri";
+import { hidePreview, saveCapture, type CaptureResult } from "../lib/tauri";
 
 /** Délai d'auto-fermeture (ms) : cf. spec Phase 3.3 §4. */
 const AUTO_HIDE_MS = 6000;
@@ -13,6 +13,7 @@ const AUTO_HIDE_MS = 6000;
  */
 function PreviewWindow() {
   const [capture, setCapture] = useState<CaptureResult | null>(null);
+  const [saved, setSaved] = useState("");
   const timer = useRef<number | null>(null);
 
   const hide = useCallback(() => {
@@ -33,6 +34,7 @@ function PreviewWindow() {
   useEffect(() => {
     const unlisten = listen<CaptureResult>("capture-completed", (event) => {
       setCapture(event.payload);
+      setSaved("");
       armAutoHide();
     });
     return () => {
@@ -51,6 +53,21 @@ function PreviewWindow() {
 
   // Nettoyage du minuteur au démontage.
   useEffect(() => () => pauseAutoHide(), [pauseAutoHide]);
+
+  // Enregistrement dans le dossier configuré. Le fichier temporaire de l'aperçu
+  // est simplement copié : la conversion de format viendra au jalon E1.
+  const onSave = useCallback(async () => {
+    if (!capture) return;
+    try {
+      const dest = await saveCapture(capture.path);
+      // Le backend renvoie un chemin Windows (`C:\...\ScreenCapt-<ts>.png`).
+      const name = dest.split(/[\\/]/).pop() ?? dest;
+      setSaved(`Enregistré ✓ ${name}`);
+      armAutoHide();
+    } catch (e) {
+      setSaved(`Échec : ${e}`);
+    }
+  }, [capture, armAutoHide]);
 
   if (!capture) return null;
 
@@ -85,7 +102,30 @@ function PreviewWindow() {
         />
       </div>
 
-      <footer className="flex gap-2 p-3">
+      <footer className="flex flex-wrap items-center gap-2 p-3">
+        <button
+          type="button"
+          onClick={onSave}
+          className="rounded-[10px] bg-accent px-3 py-1.5 text-[12px] font-semibold text-canvas transition hover:brightness-110 active:scale-[0.98]"
+        >
+          Enregistrer
+        </button>
+        <button
+          type="button"
+          disabled
+          title="Bientôt — éditeur d'annotation (SP2)"
+          className="cursor-not-allowed rounded-[10px] border border-white/15 bg-white/5 px-3 py-1.5 text-[12px] font-semibold text-muted opacity-50"
+        >
+          Annoter
+        </button>
+        <button
+          type="button"
+          disabled
+          title="Bientôt — épinglage à l'écran (SP4)"
+          className="cursor-not-allowed rounded-[10px] border border-white/15 bg-white/5 px-3 py-1.5 text-[12px] font-semibold text-muted opacity-50"
+        >
+          Épingler
+        </button>
         <button
           type="button"
           onClick={hide}
@@ -93,6 +133,9 @@ function PreviewWindow() {
         >
           Fermer
         </button>
+        {saved && (
+          <span className="ml-auto text-[11px] text-success">{saved}</span>
+        )}
       </footer>
     </div>
   );

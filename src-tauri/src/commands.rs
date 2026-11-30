@@ -118,3 +118,23 @@ pub fn set_settings(
 ) -> AppResult<()> {
     crate::settings::save(&app, &settings)
 }
+
+/// Enregistre la capture `path` dans le dossier configuré et renvoie le chemin
+/// final. Le format reste **PNG** pour ce jalon : la conversion JPEG/WebP et le
+/// nommage modèle relèvent du jalon E1.
+#[tauri::command]
+pub fn save_capture(app: tauri::AppHandle, path: String) -> AppResult<String> {
+    let settings = crate::settings::load(&app)?;
+
+    let dir = std::path::PathBuf::from(&settings.save_dir);
+    std::fs::create_dir_all(&dir)?;
+
+    let stamp = std::time::SystemTime::now()
+        .duration_since(std::time::UNIX_EPOCH)
+        .map(|d| d.as_secs())
+        .unwrap_or(0);
+    let dest = dir.join(format!("ScreenCapt-{stamp}.png"));
+
+    std::fs::copy(&path, &dest)?;
+    Ok(dest.to_string_lossy().into_owned())
+}
