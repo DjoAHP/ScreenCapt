@@ -8,7 +8,10 @@
 
 use serde::Serialize;
 
-use windows::Win32::Foundation::{BOOL, LPARAM, POINT, RECT};
+// Depuis windows 0.62, `BOOL` n'est plus dans `Win32::Foundation` : il est
+// défini dans le crate `windows-core`, ré-exporté ici sous `windows::core`.
+use windows::core::BOOL;
+use windows::Win32::Foundation::{LPARAM, POINT, RECT};
 use windows::Win32::Graphics::Gdi::{
     EnumDisplayMonitors, GetMonitorInfoW, MonitorFromPoint, HDC, HMONITOR, MONITORINFO,
     MONITORINFOEXW, MONITOR_DEFAULTTONEAREST,
@@ -56,7 +59,10 @@ pub fn list() -> AppResult<Vec<MonitorInfo>> {
         data: LPARAM,
     ) -> BOOL {
         // Reconstitue une référence mutable vers notre Vec à partir de l'entier.
-        let monitors = &mut *(data.0 as *mut Vec<MonitorInfo>);
+        // Déréférencer un pointeur brut est une opération `unsafe` : on doit
+        // l'entourer explicitement. On garantit ici que `monitors` reste vivant
+        // pendant toute la durée de l'énumération (il vit dans `list`).
+        let monitors = unsafe { &mut *(data.0 as *mut Vec<MonitorInfo>) };
         if let Some(info) = info_from_handle(hmonitor) {
             monitors.push(info);
         }
@@ -67,7 +73,6 @@ pub fn list() -> AppResult<Vec<MonitorInfo>> {
     let data = LPARAM(&mut monitors as *mut _ as isize);
     unsafe {
         EnumDisplayMonitors(None, None, Some(callback), data)
-            .ok()
             .map_err(|e| AppError::Message(format!("EnumDisplayMonitors : {e}")))?;
     }
 
