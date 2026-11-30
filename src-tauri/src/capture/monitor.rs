@@ -71,9 +71,11 @@ pub fn list() -> AppResult<Vec<MonitorInfo>> {
     }
 
     let data = LPARAM(&mut monitors as *mut _ as isize);
-    unsafe {
-        EnumDisplayMonitors(None, None, Some(callback), data)
-            .map_err(|e| AppError::Message(format!("EnumDisplayMonitors : {e}")))?;
+    // `EnumDisplayMonitors` renvoie un `BOOL` (comme `GetMonitorInfoW`) :
+    // non nul = succès. On le convertit en `bool` via `.as_bool()`.
+    let ok = unsafe { EnumDisplayMonitors(None, None, Some(callback), data) };
+    if !ok.as_bool() {
+        return Err(AppError::Message("EnumDisplayMonitors a échoué.".into()));
     }
 
     Ok(monitors)
