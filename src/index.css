@@ -39,6 +39,24 @@
     inset 0 1px 0 rgba(255, 255, 255, 0.14);
 }
 
+/*
+ * Carte « verre » **opaque**, pour la fenêtre d'aperçu.
+ * Contrairement à `glass-card`, elle repose sur un fond sombre quasi solide :
+ * la fenêtre d'aperçu étant transparente, un simple voile blanc laisserait
+ * voir le bureau à travers et nuirait à la lisibilité.
+ * On garde une légère transparence (0.92) + un flou pour rester dans
+ * l'esprit glassmorphism sans perdre la lisibilité du contenu.
+ */
+@utility glass-panel {
+  background: rgba(20, 23, 31, 0.92);
+  backdrop-filter: blur(18px);
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  border-radius: 16px;
+  box-shadow:
+    0 12px 40px rgba(0, 0, 0, 0.55),
+    inset 0 1px 0 rgba(255, 255, 255, 0.12);
+}
+
 /* Base */
 html,
 body,

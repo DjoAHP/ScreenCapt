@@ -56,7 +56,7 @@ function PreviewWindow() {
 
   return (
     <div
-      className="glass-card m-2 overflow-hidden"
+      className="glass-panel m-2 overflow-hidden"
       onMouseEnter={pauseAutoHide}
       onMouseLeave={armAutoHide}
     >
