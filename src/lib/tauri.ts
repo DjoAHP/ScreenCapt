@@ -47,3 +47,30 @@ export function capturePrimaryScreen(): Promise<CaptureResult> {
 export function copyPrimaryScreen(): Promise<[number, number]> {
   return invoke<[number, number]>("copy_primary_screen");
 }
+
+/** Format de fichier d'export. */
+export type ExportFormat = "png" | "jpeg" | "webp";
+
+/** Raccourcis globaux par mode (format accélérateur Tauri). */
+export interface Hotkeys {
+  screen: string;
+  window: string;
+  region: string;
+}
+
+/** Réglages persistés de l'application. */
+export interface Settings {
+  save_dir: string;
+  format: ExportFormat;
+  hotkeys: Hotkeys;
+}
+
+/** Lit les réglages persistés côté Rust. */
+export function getSettings(): Promise<Settings> {
+  return invoke<Settings>("get_settings");
+}
+
+/** Écrit les réglages côté Rust (persistance immédiate). */
+export function setSettings(settings: Settings): Promise<void> {
+  return invoke<void>("set_settings", { settings });
+}

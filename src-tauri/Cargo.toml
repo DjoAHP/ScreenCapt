@@ -20,8 +20,14 @@ tauri-build = { version = "2", features = [] }
 # `protocol-asset` autorise le front à afficher des fichiers locaux via une URL
 # `asset://` (utilisé pour prévisualiser la capture depuis son chemin).
 # `image-png` permet de charger l'icône de la fenêtre depuis un PNG embarqué.
-tauri = { version = "2", features = ["protocol-asset", "image-png"] }
+# `tray-icon` active l'icône de la barre système (jalon B2).
+tauri = { version = "2", features = ["protocol-asset", "image-png", "tray-icon"] }
+# Empêche deux instances simultanées ; la 2e relance ramène la fenêtre existante.
+# Doit être enregistré comme PREMIER plugin.
+tauri-plugin-single-instance = "2"
 tauri-plugin-opener = "2"
+# Persistance des réglages (fichier JSON géré par Tauri, lisible Rust + JS).
+tauri-plugin-store = "2"
 serde = { version = "1", features = ["derive"] }
 serde_json = "1"
 

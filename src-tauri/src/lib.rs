@@ -12,6 +12,8 @@ mod commands;
 mod error;
 #[allow(dead_code)] // Noms d'événements branchés au jalon D (aperçu/raccourcis).
 mod events;
+mod settings;
+mod tray;
 
 use tauri::Manager;
 
@@ -24,6 +26,14 @@ const WINDOW_ICON: &[u8] = include_bytes!("../icons/128x128.png");
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
     tauri::Builder::default()
+        .plugin(tauri_plugin_single_instance::init(|app, _args, _cwd| {
+            // Une 2e instance a été détectée puis fermée : on remonte la nôtre.
+            if let Some(window) = app.get_webview_window("main") {
+                let _ = window.show();
+                let _ = window.set_focus();
+            }
+        }))
+        .plugin(tauri_plugin_store::Builder::default().build())
         .plugin(tauri_plugin_opener::init())
         .setup(|app| {
             // Les fenêtres déclarées dans `tauri.conf.json` existent déjà ici.
@@ -37,6 +47,10 @@ pub fn run() {
                 let icon = tauri::image::Image::from_bytes(WINDOW_ICON)?;
                 window.set_icon(icon)?;
             }
+
+            // Icône de la barre système + menu (jalon B2).
+            crate::tray::init(app)?;
+
             Ok(())
         })
         .invoke_handler(tauri::generate_handler![
@@ -45,6 +59,8 @@ pub fn run() {
             commands::monitor_under_cursor,
             commands::capture_primary_screen,
             commands::copy_primary_screen,
+            commands::get_settings,
+            commands::set_settings,
         ])
         .run(tauri::generate_context!())
         .expect("erreur au lancement de ScreenCapt");
