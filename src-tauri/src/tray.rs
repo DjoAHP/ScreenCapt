@@ -52,7 +52,7 @@ fn handle_menu(app: &AppHandle, id: &str) {
     match id {
         ID_OPEN | ID_SETTINGS => focus_main(app),
         ID_SCREEN => {
-            if let Err(e) = crate::commands::capture_active_and_copy() {
+            if let Err(e) = crate::commands::capture_screen_and_show(app) {
                 eprintln!("Capture depuis le tray impossible : {e}");
             }
         }

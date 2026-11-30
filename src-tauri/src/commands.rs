@@ -4,10 +4,11 @@
 //! `storage`, `settings`…). Cela garde la logique testable hors WebView.
 
 use serde::Serialize;
+use tauri::Manager;
 
 use crate::capture::monitor::{self, MonitorInfo};
 use crate::capture::{self, encode, CaptureImage};
-use crate::error::AppResult;
+use crate::error::{AppError, AppResult};
 
 /// Résultat d'une capture renvoyé au frontend.
 #[derive(Debug, Clone, Serialize)]
@@ -55,11 +56,37 @@ fn write_temp_png(image: &CaptureImage) -> AppResult<CaptureResult> {
     })
 }
 
-/// Capture le moniteur actif et enregistre le résultat dans un PNG temporaire.
+/// Capture le moniteur actif, **copie** l'image, puis affiche l'aperçu.
+/// Partagé par la commande front, le tray et le raccourci global (D4).
+pub fn capture_screen_and_show(app: &tauri::AppHandle) -> AppResult<CaptureResult> {
+    let (image, monitor) = capture::active_image()?;
+
+    // Copie automatique. Une copie impossible (presse-papier occupé) n'empêche
+    // pas l'aperçu : on journalise et on poursuit.
+    if let Err(e) = crate::clipboard::copy_image(&image) {
+        eprintln!("Copie automatique impossible : {e}");
+    }
+
+    let result = write_temp_png(&image)?;
+    crate::preview::show(app, &result, &monitor)?;
+    Ok(result)
+}
+
+/// Commande front : capture le moniteur actif et affiche l'aperçu flottant.
 #[tauri::command]
-pub fn capture_screen() -> AppResult<CaptureResult> {
-    let (image, _monitor) = capture::active_image()?;
-    write_temp_png(&image)
+pub fn capture_screen(app: tauri::AppHandle) -> AppResult<CaptureResult> {
+    capture_screen_and_show(&app)
+}
+
+/// Cache la fenêtre d'aperçu (bouton Fermer, touche Échap, ou délai écoulé).
+#[tauri::command]
+pub fn hide_preview(app: tauri::AppHandle) -> AppResult<()> {
+    if let Some(window) = app.get_webview_window("preview") {
+        window
+            .hide()
+            .map_err(|e| AppError::Message(format!("hide preview : {e}")))?;
+    }
+    Ok(())
 }
 
 /// Capture le moniteur actif ET copie l'image dans le presse-papier.

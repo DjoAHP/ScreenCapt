@@ -48,6 +48,11 @@ export function copyScreen(): Promise<[number, number]> {
   return invoke<[number, number]>("copy_screen");
 }
 
+/** Masque la fenêtre d'aperçu (Rust détient la fenêtre). */
+export function hidePreview(): Promise<void> {
+  return invoke<void>("hide_preview");
+}
+
 /** Format de fichier d'export. */
 export type ExportFormat = "png" | "jpeg" | "webp";
 
