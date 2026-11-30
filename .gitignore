@@ -13,8 +13,26 @@ src-tauri/gen/
 # Brainstorming (mockups locaux, non versionnés)
 .superpowers/
 
-# Logs & divers
+# Logs
+logs/
 *.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+lerna-debug.log*
+
+# Éditeurs
+.vscode/*
+!.vscode/extensions.json
+.idea/
+*.suo
+*.ntvs*
+*.njsproj
+*.sln
+*.sw?
+
+# Système & secrets
 .DS_Store
 .env
 .env.*
