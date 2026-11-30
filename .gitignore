@@ -1,0 +1,20 @@
+# Dépendances
+node_modules/
+
+# Build frontend
+dist/
+dist-ssr/
+*.local
+
+# Tauri / Rust
+src-tauri/target/
+src-tauri/gen/
+
+# Brainstorming (mockups locaux, non versionnés)
+.superpowers/
+
+# Logs & divers
+*.log
+.DS_Store
+.env
+.env.*
