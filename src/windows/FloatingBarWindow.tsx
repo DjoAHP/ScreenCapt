@@ -115,7 +115,7 @@ function FloatingBarWindow() {
 
   return (
     <div className="flex h-full w-full items-center justify-center bg-transparent p-1">
-      <div className="flex items-center gap-1 rounded-full border border-white/15 bg-[rgba(20,23,31,0.92)] px-1.5 py-1 shadow-[0_12px_40px_rgba(0,0,0,0.55)] backdrop-blur-[18px]">
+      <div className="glass-pill flex items-center gap-1 px-1.5 py-1">
         {MODES.map((m) => (
           <button
             key={m.mode}
