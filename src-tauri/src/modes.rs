@@ -41,5 +41,6 @@ mod tests {
         assert!(!SCREEN.is_empty());
         assert_ne!(SCREEN, WINDOW);
         assert_ne!(WINDOW, REGION);
+        assert_ne!(SCREEN, REGION);
     }
 }

@@ -49,6 +49,21 @@
         "focus": true,
         "visible": false,
         "center": false
+      },
+      {
+        "label": "floating-bar",
+        "title": "Barre flottante",
+        "width": 280,
+        "height": 72,
+        "resizable": false,
+        "decorations": false,
+        "transparent": true,
+        "shadow": false,
+        "alwaysOnTop": true,
+        "skipTaskbar": true,
+        "focus": false,
+        "visible": false,
+        "center": false
       }
     ],
     "security": {
