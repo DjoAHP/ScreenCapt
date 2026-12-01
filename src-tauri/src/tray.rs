@@ -57,7 +57,7 @@ fn handle_menu(app: &AppHandle, id: &str) {
             }
         }
         ID_WINDOW => {
-            if let Err(e) = crate::overlay::show(app) {
+            if let Err(e) = crate::overlay::show_window(app) {
                 eprintln!("Ouverture du sélecteur depuis le tray impossible : {e}");
             }
         }

@@ -57,7 +57,7 @@ pub fn apply(app: &AppHandle, mode: &'static str, accelerator: &str) {
             return;
         }
         let result = match mode {
-            MODE_WINDOW => crate::overlay::show(app),
+            MODE_WINDOW => crate::overlay::show_window(app),
             _ => crate::commands::capture_screen_and_show(app).map(|_| ()),
         };
         if let Err(e) = result {
