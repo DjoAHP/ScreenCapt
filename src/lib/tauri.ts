@@ -99,3 +99,32 @@ export function getSettings(): Promise<Settings> {
 export function setSettings(settings: Settings): Promise<void> {
   return invoke<void>("set_settings", { settings });
 }
+
+/** Fenêtre cible du sélecteur (miroir de `capture::window::WindowInfo`). */
+export interface WindowInfo {
+  title: string;
+  x: number;
+  y: number;
+  width: number;
+  height: number;
+}
+
+/** Ouvre le sélecteur de fenêtre au survol. */
+export function pickWindow(): Promise<void> {
+  return invoke<void>("pick_window");
+}
+
+/** Fenêtre sous le curseur (coordonnées locales), ou `null`. */
+export function windowTarget(): Promise<WindowInfo | null> {
+  return invoke<WindowInfo | null>("window_target");
+}
+
+/** Annule la sélection de fenêtre. */
+export function cancelWindowPick(): Promise<void> {
+  return invoke<void>("cancel_window_pick");
+}
+
+/** Valide la sélection : capture la fenêtre surlignée. */
+export function confirmWindowPick(): Promise<void> {
+  return invoke<void>("confirm_window_pick");
+}

@@ -13,6 +13,7 @@ mod error;
 #[allow(dead_code)] // Noms d'événements branchés au jalon D (aperçu/raccourcis).
 mod events;
 mod hotkeys;
+mod overlay;
 mod preview;
 mod settings;
 mod storage;
@@ -71,6 +72,9 @@ pub fn run() {
             // Raccourcis globaux (jalon D4).
             crate::hotkeys::init(app)?;
 
+            // État du sélecteur de fenêtre (jalon F).
+            app.manage(crate::overlay::PickerState::default());
+
             Ok(())
         })
         .invoke_handler(tauri::generate_handler![
@@ -82,6 +86,10 @@ pub fn run() {
             commands::hide_preview,
             commands::save_capture,
             commands::list_recent_captures,
+            commands::pick_window,
+            commands::window_target,
+            commands::cancel_window_pick,
+            commands::confirm_window_pick,
             commands::get_settings,
             commands::set_settings,
         ])

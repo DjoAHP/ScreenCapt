@@ -6,6 +6,7 @@ import {
   captureScreen,
   getSettings,
   listRecentCaptures,
+  pickWindow,
   type CaptureFile,
   type Settings,
 } from "../lib/tauri";
@@ -66,7 +67,7 @@ export default function HomeView() {
         Capture rapide et dernières captures
       </p>
 
-      {/* Cartes de capture. Seule l'Écran fonctionne en SP1. */}
+      {/* Cartes de capture. Écran et Fenêtre actifs ; Zone au jalon G. */}
       <div className="mt-5 grid gap-3 sm:grid-cols-3">
         <button
           type="button"
@@ -79,11 +80,11 @@ export default function HomeView() {
 
         <button
           type="button"
-          disabled
-          className="cursor-not-allowed rounded-[14px] border border-white/10 bg-white/5 p-3.5 text-left opacity-50"
+          onClick={() => void pickWindow().catch((e) => setError(String(e)))}
+          className="rounded-[14px] border border-white/12 bg-white/5 p-3.5 text-left transition hover:border-accent/50 hover:bg-accent/10 active:scale-[0.99]"
         >
           <span className="block text-[13px] font-semibold">Fenêtre</span>
-          <span className="text-[11px] text-muted">{shortcuts?.window ?? "—"} · bientôt</span>
+          <span className="text-[11px] text-muted">{shortcuts?.window ?? "—"}</span>
         </button>
 
         <button

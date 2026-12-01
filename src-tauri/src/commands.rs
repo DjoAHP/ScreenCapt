@@ -126,8 +126,9 @@ pub fn set_settings(
         .allow_directory(&settings.save_dir, true)
         .map_err(|e| AppError::Message(format!("Dossier non autorisé : {e}")))?;
 
-    // Applique le raccourci à chaud (pas besoin de relancer l'application).
-    crate::hotkeys::apply(&app, &settings.hotkeys.screen);
+    // Applique les raccourcis à chaud (pas besoin de relancer l'application).
+    crate::hotkeys::apply(&app, crate::hotkeys::MODE_SCREEN, &settings.hotkeys.screen);
+    crate::hotkeys::apply(&app, crate::hotkeys::MODE_WINDOW, &settings.hotkeys.window);
 
     Ok(())
 }
@@ -166,4 +167,55 @@ pub fn list_recent_captures(
 ) -> AppResult<Vec<crate::storage::recent::CaptureFile>> {
     let settings = crate::settings::load(&app)?;
     crate::storage::recent::list(std::path::Path::new(&settings.save_dir), limit)
+}
+
+/// Capture la fenêtre sous le curseur et affiche l'aperçu (jalon F).
+///
+/// Partagé par le clic de l'overlay, le raccourci et le tray (F4).
+pub fn capture_window_and_show(app: &tauri::AppHandle) -> AppResult<CaptureResult> {
+    // Ferme l'overlay AVANT de capturer : rien de ScreenCapt à l'écran.
+    crate::overlay::hide(app).ok();
+
+    let (image, info) = capture::window::capture_under_cursor()?;
+
+    // Copie automatique (comme la capture d'écran).
+    if let Err(e) = crate::clipboard::copy_image(&image) {
+        eprintln!("Copie automatique impossible : {e}");
+    }
+
+    let result = write_temp_png(&image)?;
+
+    // Le curseur est resté sur la fenêtre : son moniteur sert à placer l'aperçu.
+    let monitor = monitor::under_cursor()?;
+    crate::preview::show(app, &result, &monitor)?;
+
+    eprintln!("Capture de fenêtre : « {} »", info.title);
+
+    Ok(result)
+}
+
+/// Confirme la sélection : capture la fenêtre sous le curseur.
+#[tauri::command]
+pub fn confirm_window_pick(app: tauri::AppHandle) -> AppResult<()> {
+    capture_window_and_show(&app).map(|_| ())
+}
+
+/// Ouvre le sélecteur de fenêtre (carte « Fenêtre », raccourci, tray — jalon F).
+#[tauri::command]
+pub fn pick_window(app: tauri::AppHandle) -> AppResult<()> {
+    crate::overlay::show(&app)
+}
+
+/// Fenêtre actuellement sous le curseur, en coordonnées locales de l'overlay.
+#[tauri::command]
+pub fn window_target(
+    app: tauri::AppHandle,
+) -> AppResult<Option<crate::capture::window::WindowInfo>> {
+    crate::overlay::target(&app)
+}
+
+/// Annule la sélection de fenêtre (Échap ou clic droit).
+#[tauri::command]
+pub fn cancel_window_pick(app: tauri::AppHandle) -> AppResult<()> {
+    crate::overlay::hide(&app)
 }

@@ -21,8 +21,8 @@ pub const ID_QUIT: &str = "tray-quit";
 pub fn init(app: &App) -> tauri::Result<()> {
     let open = MenuItem::with_id(app, ID_OPEN, "Ouvrir ScreenCapt", true, None::<&str>)?;
     let screen = MenuItem::with_id(app, ID_SCREEN, "Capturer l'écran", true, None::<&str>)?;
-    // Jalons F et G à venir : on désactive pour ne pas promettre un faux résultat.
-    let window = MenuItem::with_id(app, ID_WINDOW, "Capturer une fenêtre", false, None::<&str>)?;
+    // Jalon F : la capture de fenêtre est active ; la zone (G) reste désactivée.
+    let window = MenuItem::with_id(app, ID_WINDOW, "Capturer une fenêtre", true, None::<&str>)?;
     let region = MenuItem::with_id(app, ID_REGION, "Capturer une zone", false, None::<&str>)?;
     let settings = MenuItem::with_id(app, ID_SETTINGS, "Préférences", true, None::<&str>)?;
     let quit = MenuItem::with_id(app, ID_QUIT, "Quitter", true, None::<&str>)?;
@@ -54,6 +54,11 @@ fn handle_menu(app: &AppHandle, id: &str) {
         ID_SCREEN => {
             if let Err(e) = crate::commands::capture_screen_and_show(app) {
                 eprintln!("Capture depuis le tray impossible : {e}");
+            }
+        }
+        ID_WINDOW => {
+            if let Err(e) = crate::overlay::show(app) {
+                eprintln!("Ouverture du sélecteur depuis le tray impossible : {e}");
             }
         }
         ID_QUIT => app.exit(0),

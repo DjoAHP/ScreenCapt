@@ -525,6 +525,9 @@ use crate::error::{AppError, AppResult};
 #[derive(Default)]
 pub struct PickerState(Mutex<Option<MonitorInfo>>);
 
+/// Message du verrou empoisonné (un seul point de vérité).
+const LOCK_ERR: &str = "verrou du sélecteur empoisonné";
+
 /// Ouvre l'overlay sur le moniteur sous le curseur.
 pub fn show(app: &AppHandle) -> AppResult<()> {
     let monitor = monitor::under_cursor()?;
@@ -542,7 +545,10 @@ pub fn show(app: &AppHandle) -> AppResult<()> {
         ))
         .map_err(|e| AppError::Message(format!("overlay taille : {e}")))?;
 
-    *lock(app) = Some(monitor);
+    {
+        let state = app.state::<PickerState>();
+        *state.0.lock().expect(LOCK_ERR) = Some(monitor);
+    }
 
     window
         .show()
@@ -555,7 +561,9 @@ pub fn show(app: &AppHandle) -> AppResult<()> {
 
 /// Ferme l'overlay.
 pub fn hide(app: &AppHandle) -> AppResult<()> {
-    *lock(app) = None;
+    let state = app.state::<PickerState>();
+    *state.0.lock().expect(LOCK_ERR) = None;
+
     if let Some(window) = app.get_webview_window("overlay") {
         window
             .hide()
@@ -569,9 +577,15 @@ pub fn hide(app: &AppHandle) -> AppResult<()> {
 /// `None` quand aucune fenêtre n'est sélectionnable (bureau, barre des tâches…) :
 /// ce n'est **pas** une erreur, le front ne dessine simplement rien.
 pub fn target(app: &AppHandle) -> AppResult<Option<WindowInfo>> {
-    let monitor = match lock(app).clone() {
-        Some(m) => m,
-        None => return Ok(None),
+    let monitor = {
+        // `state` doit vivre dans une locale : `MutexGuard` emprunte le `State`.
+        let state = app.state::<PickerState>();
+        let guard = state.0.lock().expect(LOCK_ERR);
+        guard.clone()
+    };
+
+    let Some(monitor) = monitor else {
+        return Ok(None);
     };
 
     match window::under_cursor() {
@@ -597,14 +611,6 @@ pub fn target(app: &AppHandle) -> AppResult<Option<WindowInfo>> {
         }
         Err(_) => Ok(None),
     }
-}
-
-/// Raccourci de verrouillage de l'état (recalcule l'accès via `app.state`).
-fn lock(app: &AppHandle) -> std::sync::MutexGuard<'_, Option<MonitorInfo>> {
-    app.state::<PickerState>()
-        .0
-        .lock()
-        .expect("verrou du sélecteur empoisonné")
 }
 ```
 
@@ -1049,7 +1055,7 @@ pub fn apply(app: &AppHandle, mode: &'static str, accelerator: &str) {
         }
         let result = match mode {
             MODE_WINDOW => crate::overlay::show(app),
-            _ => crate::commands::capture_screen_and_show(app),
+            _ => crate::commands::capture_screen_and_show(app).map(|_| ()),
         };
         if let Err(e) = result {
             eprintln!("Capture « {mode} » via raccourci impossible : {e}");
