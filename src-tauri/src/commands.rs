@@ -83,6 +83,28 @@ pub fn hide_preview(app: tauri::AppHandle) -> AppResult<()> {
     Ok(())
 }
 
+/// Masque la barre flottante (bouton Fermer, touche `Échap`).
+#[tauri::command]
+pub fn hide_floating_bar(app: tauri::AppHandle) -> AppResult<()> {
+    crate::floating::hide(&app)
+}
+
+/// Déclenche un mode depuis la barre flottante : **masque d'abord** la barre,
+/// puis lance le flux (écran / fenêtre / zone).
+///
+/// Masquer avant est essentiel : la barre ne doit ni obstruer l'overlay ni
+/// apparaître dans la capture. Un échec du déclenchement est journalisé sans
+/// bloquer (l'erreur ne remonte pas au front).
+#[tauri::command]
+pub fn floating_bar_run(app: tauri::AppHandle, mode: String) -> AppResult<()> {
+    crate::floating::hide(&app)?;
+
+    if let Err(e) = crate::modes::trigger(&app, &mode) {
+        eprintln!("Mode « {mode} » depuis la barre impossible : {e}");
+    }
+    Ok(())
+}
+
 /// Capture le moniteur actif ET copie l'image dans le presse-papier.
 /// Réutilisé par la commande front ET par le menu du tray.
 pub fn capture_active_and_copy() -> AppResult<(i32, i32)> {
@@ -121,9 +143,14 @@ pub fn set_settings(
         .map_err(|e| AppError::Message(format!("Dossier non autorisé : {e}")))?;
 
     // Applique les raccourcis à chaud (pas besoin de relancer l'application).
-    crate::hotkeys::apply(&app, crate::hotkeys::MODE_SCREEN, &settings.hotkeys.screen);
-    crate::hotkeys::apply(&app, crate::hotkeys::MODE_WINDOW, &settings.hotkeys.window);
-    crate::hotkeys::apply(&app, crate::hotkeys::MODE_REGION, &settings.hotkeys.region);
+    crate::hotkeys::apply(&app, crate::modes::SCREEN, &settings.hotkeys.screen);
+    crate::hotkeys::apply(&app, crate::modes::WINDOW, &settings.hotkeys.window);
+    crate::hotkeys::apply(&app, crate::modes::REGION, &settings.hotkeys.region);
+    crate::hotkeys::apply(
+        &app,
+        crate::hotkeys::MODE_FLOATING_BAR,
+        &settings.hotkeys.floating_bar,
+    );
 
     Ok(())
 }

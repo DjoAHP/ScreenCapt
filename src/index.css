@@ -57,6 +57,18 @@
     inset 0 1px 0 rgba(255, 255, 255, 0.12);
 }
 
+/* Variante « pill » de `glass-panel` : mêmes tokens de verre, coins pleinement
+ * arrondis et liseré interne conservé (barre flottante). */
+@utility glass-pill {
+  background: rgba(20, 23, 31, 0.92);
+  backdrop-filter: blur(18px);
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  border-radius: 9999px;
+  box-shadow:
+    0 12px 40px rgba(0, 0, 0, 0.55),
+    inset 0 1px 0 rgba(255, 255, 255, 0.12);
+}
+
 /* Base */
 html,
 body,
@@ -83,4 +95,10 @@ body {
 .window-overlay body {
   background: transparent;
   overflow: hidden;
+}
+
+/* Barre flottante : fond transparent (l'ombre est portée par la pill). */
+.window-floating-bar,
+.window-floating-bar body {
+  background: transparent;
 }

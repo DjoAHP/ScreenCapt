@@ -39,6 +39,17 @@ pub struct Hotkeys {
     pub screen: String,
     pub window: String,
     pub region: String,
+    /// Raccourci de bascule de la barre flottante (ce n'est pas un mode de
+    /// capture). `serde(default)` rend un `settings.json` **ancien** (sans ce
+    /// champ) lisible : la clé prend sa valeur par défaut, sans migration.
+    #[serde(default = "default_floating_bar_hotkey")]
+    pub floating_bar: String,
+}
+
+/// Valeur par défaut du raccourci de la barre, réutilisée par `Default` et par
+/// la désérialisation d'un fichier plus ancien.
+fn default_floating_bar_hotkey() -> String {
+    "Ctrl+Shift+B".into()
 }
 
 impl Default for Hotkeys {
@@ -47,6 +58,7 @@ impl Default for Hotkeys {
             screen: "Ctrl+Shift+1".into(),
             window: "Ctrl+Shift+2".into(),
             region: "Ctrl+Shift+3".into(),
+            floating_bar: default_floating_bar_hotkey(),
         }
     }
 }
@@ -133,8 +145,23 @@ mod tests {
     #[test]
     fn default_hotkeys_are_distinct() {
         let h = Hotkeys::default();
-        assert_ne!(h.screen, h.window);
-        assert_ne!(h.window, h.region);
+        let all = [&h.screen, &h.window, &h.region, &h.floating_bar];
+        for (i, a) in all.iter().enumerate() {
+            assert!(!a.is_empty());
+            for (j, b) in all.iter().enumerate() {
+                if i != j {
+                    assert_ne!(a, b, "raccourcis identiques : {a} == {b}");
+                }
+            }
+        }
+    }
+
+    #[test]
+    fn missing_floating_bar_hotkey_falls_back_to_default() {
+        // Un `settings.json` écrit AVANT l'ajout du champ (pas de migration).
+        let json = r#"{"screen":"Ctrl+Shift+1","window":"Ctrl+Shift+2","region":"Ctrl+Shift+3"}"#;
+        let parsed: Hotkeys = serde_json::from_str(json).unwrap();
+        assert_eq!(parsed.floating_bar, "Ctrl+Shift+B");
     }
 
     #[test]

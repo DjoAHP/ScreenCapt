@@ -1,8 +1,8 @@
 //! Raccourcis clavier globaux (jalon D, étendu en E5, F4 puis G4).
 //!
-//! Un raccourci **par mode** de capture (`screen`, `window`, `region`).
-//! L'enregistrement se fait **côté Rust** : aucune capability JS requise et
-//! le raccourci est actif même en arrière-plan.
+//! Un raccourci **par mode** de capture (`screen`, `window`, `region`) — les
+//! clés vivent dans `modes.rs`. L'enregistrement se fait **côté Rust** : aucune
+//! capability JS requise et le raccourci est actif même en arrière-plan.
 
 use std::collections::HashMap;
 use std::sync::Mutex;
@@ -10,24 +10,26 @@ use std::sync::Mutex;
 use tauri::{App, AppHandle, Manager};
 use tauri_plugin_global_shortcut::{GlobalShortcutExt, ShortcutState};
 
+use crate::modes;
 use crate::settings::Settings;
 
-/// Mode de capture associé à un raccourci (clé stable).
-pub const MODE_SCREEN: &str = "screen";
-pub const MODE_WINDOW: &str = "window";
-pub const MODE_REGION: &str = "region";
+/// Mode **spécial** : bascule de la barre flottante. Ce n'est **pas** un mode de
+/// capture — il n'est donc pas dans `modes.rs`.
+pub const MODE_FLOATING_BAR: &str = "floating_bar";
 
 /// Accélérateur actuellement enregistré **par mode**.
 #[derive(Default)]
 pub struct ActiveHotkeys(Mutex<HashMap<&'static str, String>>);
 
-/// Enregistre les raccourcis au démarrage (écran + fenêtre + zone).
+/// Enregistre les raccourcis au démarrage (écran + fenêtre + zone + barre).
 pub fn init(app: &App) -> tauri::Result<()> {
+    let handle = app.app_handle();
     app.manage(ActiveHotkeys::default());
-    let settings = Settings::load_or_default(app.app_handle());
-    apply(app.app_handle(), MODE_SCREEN, &settings.hotkeys.screen);
-    apply(app.app_handle(), MODE_WINDOW, &settings.hotkeys.window);
-    apply(app.app_handle(), MODE_REGION, &settings.hotkeys.region);
+    let settings = Settings::load_or_default(handle);
+    apply(handle, modes::SCREEN, &settings.hotkeys.screen);
+    apply(handle, modes::WINDOW, &settings.hotkeys.window);
+    apply(handle, modes::REGION, &settings.hotkeys.region);
+    apply(handle, MODE_FLOATING_BAR, &settings.hotkeys.floating_bar);
     Ok(())
 }
 
@@ -58,13 +60,15 @@ pub fn apply(app: &AppHandle, mode: &'static str, accelerator: &str) {
         if event.state != ShortcutState::Pressed {
             return;
         }
-        let result = match mode {
-            MODE_WINDOW => crate::overlay::show_window(app),
-            MODE_REGION => crate::overlay::show_region(app),
-            _ => crate::commands::capture_screen_and_show(app).map(|_| ()),
+        // La barre flottante est une **bascule** ; les autres modes sont des
+        // captures (une seule source : `modes::trigger`).
+        let result = if mode == MODE_FLOATING_BAR {
+            crate::floating::toggle(app)
+        } else {
+            crate::modes::trigger(app, mode)
         };
         if let Err(e) = result {
-            eprintln!("Capture « {mode} » via raccourci impossible : {e}");
+            eprintln!("Action « {mode} » via raccourci impossible : {e}");
         }
     }) {
         Ok(()) => {

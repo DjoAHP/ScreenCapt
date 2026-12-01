@@ -12,7 +12,9 @@ mod commands;
 mod error;
 #[allow(dead_code)] // Noms d'événements branchés au jalon D (aperçu/raccourcis).
 mod events;
+mod floating;
 mod hotkeys;
+mod modes;
 mod overlay;
 mod preview;
 mod settings;
@@ -84,6 +86,8 @@ pub fn run() {
             commands::capture_screen,
             commands::copy_screen,
             commands::hide_preview,
+            commands::hide_floating_bar,
+            commands::floating_bar_run,
             commands::save_capture,
             commands::list_recent_captures,
             commands::list_captures,
