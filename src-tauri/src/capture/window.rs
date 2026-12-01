@@ -157,20 +157,22 @@ fn resolve() -> AppResult<(HWND, WindowInfo)> {
         GetCursorPos(&mut point).map_err(|e| AppError::Message(format!("GetCursorPos : {e}")))?;
     }
 
-    // `WindowFromPoint` renvoie la fenêtre au sommet de la pile à ce point
-    // (le plus souvent notre overlay) ; on remonte ensuite la chaîne Z-order.
-    let mut hwnd = unsafe { WindowFromPoint(point) };
-    while !hwnd.is_invalid() {
-        let root = unsafe { GetAncestor(hwnd, GA_ROOT) };
-        let candidate = if root.is_invalid() { hwnd } else { root };
+    // `WindowFromPoint` renvoie la fenêtre **enfant** au sommet du point (le
+    // WebView2 de notre overlay). On remonte d'abord à sa fenêtre de **premier
+    // niveau** (`GA_ROOT`) : `GetWindow(GW_HWNDNEXT)` parcourt les *enfants* sur
+    // un enfant, et les fenêtres de **premier plan** sur une fenêtre racine.
+    // Sans cette remontée, la boucle restait bloquée parmi les enfants de
+    // l'overlay et ne trouvait jamais la fenêtre utilisateur.
+    let mut hwnd = unsafe { GetAncestor(WindowFromPoint(point), GA_ROOT) };
 
-        if is_selectable(candidate, point) {
-            let b = bounds_of(candidate)
+    while !hwnd.is_invalid() {
+        if is_selectable(hwnd, point) {
+            let b = bounds_of(hwnd)
                 .ok_or_else(|| AppError::Message("Fenêtre cible sans rectangle.".into()))?;
             return Ok((
-                candidate,
+                hwnd,
                 WindowInfo {
-                    title: title_of(candidate),
+                    title: title_of(hwnd),
                     x: b.x,
                     y: b.y,
                     width: b.width,
