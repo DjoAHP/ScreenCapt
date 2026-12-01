@@ -73,6 +73,30 @@ export function listRecentCaptures(limit = 12): Promise<CaptureFile[]> {
   return invoke<CaptureFile[]>("list_recent_captures", { limit });
 }
 
+/** Métadonnées d'une capture indexée (miroir de `storage::db::CaptureMeta`). */
+export interface CaptureMeta {
+  id: number;
+  file_path: string;
+  file_name: string;
+  width: number;
+  height: number;
+  format: ExportFormat;
+  created_at: string;
+}
+
+/** Liste les captures indexées (bibliothèque, branchée en SP3). */
+export function listCaptures(
+  limit = 50,
+  offset = 0,
+  query = "",
+): Promise<CaptureMeta[]> {
+  return invoke<CaptureMeta[]>("list_captures", {
+    limit,
+    offset,
+    query: query || null,
+  });
+}
+
 /** Format de fichier d'export. */
 export type ExportFormat = "png" | "jpeg" | "webp";
 

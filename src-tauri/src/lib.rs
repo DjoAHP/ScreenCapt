@@ -86,6 +86,7 @@ pub fn run() {
             commands::hide_preview,
             commands::save_capture,
             commands::list_recent_captures,
+            commands::list_captures,
             commands::pick_window,
             commands::window_target,
             commands::cancel_pick,
