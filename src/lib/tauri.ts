@@ -119,12 +119,43 @@ export function windowTarget(): Promise<WindowInfo | null> {
   return invoke<WindowInfo | null>("window_target");
 }
 
-/** Annule la sélection de fenêtre. */
-export function cancelWindowPick(): Promise<void> {
-  return invoke<void>("cancel_window_pick");
+/** Annule la sélection en cours (Échap ou clic droit), quel que soit le mode. */
+export function cancelPick(): Promise<void> {
+  return invoke<void>("cancel_pick");
 }
 
 /** Valide la sélection : capture la fenêtre surlignée. */
 export function confirmWindowPick(): Promise<void> {
   return invoke<void>("confirm_window_pick");
+}
+
+/** Infos du sélecteur de zone (miroir de `overlay::RegionInfo`). */
+export interface RegionInfo {
+  path: string;
+  width: number;
+  height: number;
+  scale: number;
+}
+
+/** Coins d'une sélection de zone, en pixels LOGIQUES (CSS) de l'overlay. */
+export interface PickCorners {
+  x0: number;
+  y0: number;
+  x1: number;
+  y1: number;
+}
+
+/** Ouvre le sélecteur de zone (écran gelé). */
+export function pickRegion(): Promise<void> {
+  return invoke<void>("pick_region");
+}
+
+/** Infos de la zone gelée, ou `null` si l'overlay n'est pas en mode zone. */
+export function regionInfo(): Promise<RegionInfo | null> {
+  return invoke<RegionInfo | null>("region_info");
+}
+
+/** Valide la sélection de zone (coins logiques). */
+export function confirmRegion(corners: PickCorners): Promise<void> {
+  return invoke<void>("confirm_region", { corners });
 }

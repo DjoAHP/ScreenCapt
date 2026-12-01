@@ -9,5 +9,12 @@ pub const CAPTURE_COMPLETED: &str = "capture-completed";
 /// L'utilisateur a annulé la sélection de zone.
 pub const REGION_CANCELLED: &str = "region-cancelled";
 
+/// L'overlay vient d'être affiché : le front doit relire son mode
+/// (`region_info` renvoie les infos de l'écran gelé en zone, `null` en fenêtre).
+///
+/// Indispensable car la fenêtre `overlay` est **préchargée** au démarrage :
+/// sans cet événement, son composant figerait le mode choisi au lancement.
+pub const OVERLAY_OPENED: &str = "overlay-opened";
+
 /// Les réglages ont été modifiés (`Settings`).
 pub const SETTINGS_CHANGED: &str = "settings-changed";

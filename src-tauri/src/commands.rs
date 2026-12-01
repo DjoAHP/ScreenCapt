@@ -41,14 +41,8 @@ pub fn monitor_under_cursor() -> AppResult<MonitorInfo> {
 ///
 /// Le nom unique (nanosecondes) évite que la WebView ne réaffiche une image
 /// mise en cache sous le même chemin.
-fn write_temp_png(image: &CaptureImage) -> AppResult<CaptureResult> {
-    let stamp = std::time::SystemTime::now()
-        .duration_since(std::time::UNIX_EPOCH)
-        .map(|d| d.as_nanos())
-        .unwrap_or(0);
-    let path = std::env::temp_dir().join(format!("screencapt-{stamp}.png"));
-    encode::save_png(image, &path)?;
-
+pub(crate) fn write_temp_png(image: &CaptureImage) -> AppResult<CaptureResult> {
+    let path = encode::save_temp_png(image)?;
     Ok(CaptureResult {
         path: path.to_string_lossy().into_owned(),
         width: image.width,
@@ -129,6 +123,7 @@ pub fn set_settings(
     // Applique les raccourcis à chaud (pas besoin de relancer l'application).
     crate::hotkeys::apply(&app, crate::hotkeys::MODE_SCREEN, &settings.hotkeys.screen);
     crate::hotkeys::apply(&app, crate::hotkeys::MODE_WINDOW, &settings.hotkeys.window);
+    crate::hotkeys::apply(&app, crate::hotkeys::MODE_REGION, &settings.hotkeys.region);
 
     Ok(())
 }
@@ -203,7 +198,7 @@ pub fn confirm_window_pick(app: tauri::AppHandle) -> AppResult<()> {
 /// Ouvre le sélecteur de fenêtre (carte « Fenêtre », raccourci, tray — jalon F).
 #[tauri::command]
 pub fn pick_window(app: tauri::AppHandle) -> AppResult<()> {
-    crate::overlay::show(&app)
+    crate::overlay::show_window(&app)
 }
 
 /// Fenêtre actuellement sous le curseur, en coordonnées locales de l'overlay.
@@ -214,8 +209,31 @@ pub fn window_target(
     crate::overlay::target(&app)
 }
 
-/// Annule la sélection de fenêtre (Échap ou clic droit).
+/// Annule la sélection en cours (Échap ou clic droit), quel que soit le mode.
 #[tauri::command]
-pub fn cancel_window_pick(app: tauri::AppHandle) -> AppResult<()> {
+pub fn cancel_pick(app: tauri::AppHandle) -> AppResult<()> {
     crate::overlay::hide(&app)
+}
+
+/// Ouvre le sélecteur de zone (carte « Zone », raccourci, tray — jalon G).
+#[tauri::command]
+pub fn pick_region(app: tauri::AppHandle) -> AppResult<()> {
+    crate::overlay::show_region(&app)
+}
+
+/// Infos de l'écran gelé pour l'overlay, ou `null` hors mode zone.
+#[tauri::command]
+pub fn region_info(
+    app: tauri::AppHandle,
+) -> AppResult<Option<crate::overlay::RegionInfo>> {
+    crate::overlay::region_info(&app)
+}
+
+/// Valide la sélection de zone (coins logiques) : recadre et affiche l'aperçu.
+#[tauri::command]
+pub fn confirm_region(
+    app: tauri::AppHandle,
+    corners: crate::overlay::PickCorners,
+) -> AppResult<()> {
+    crate::overlay::confirm_region(&app, corners)
 }

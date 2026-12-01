@@ -125,7 +125,7 @@ export default function PreferencesView() {
           />
         </Field>
 
-        <Field label="Raccourci — Zone" hint="actif au jalon G">
+        <Field label="Raccourci — Zone" hint="appliqué immédiatement">
           <input
             className={inputClass}
             value={draft.hotkeys.region}

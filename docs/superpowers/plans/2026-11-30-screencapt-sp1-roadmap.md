@@ -151,17 +151,22 @@ la fenêtre sous le curseur (`WindowFromPoint`, `DwmGetWindowAttribute`).
 enregistrement).
 - Vérif : image de la fenêtre correcte.
 
-## Jalon G — Capture de zone (overlay gelé)
+## Jalon G — Capture de zone (overlay gelé) ✅ (terminé le 2026-12-01)
 
-**G1. Fenêtre `overlay`** : plein écran, sans décorations, affichant l'**image
-gelée** de l'écran au déclenchement.
-- Vérif : l'image figée couvre l'écran.
+> Plan détaillé : `docs/superpowers/plans/2026-12-01-screencapt-sp1-jalon-g.md`.
+> Écarts assumés : glisser-sélection **simple** (pas de poignées ni de loupe) ;
+> l'overlay **réutilise** la fenêtre du jalon F (mode porté par `PickerState`) ;
+> l'écran gelé est capturé **avant** l'affichage de l'overlay.
 
-**G2. Sélection** : dessin au curseur, poignées, étiquette de dimensions, loupe,
-`Échap` pour annuler.
+**G1. Écran gelé** ✅ : capture du moniteur sous le curseur, affichée en fond de
+l'overlay (`RegionPicker`).
+- Vérif : l'image figée couvre le moniteur.
+
+**G2. Sélection** ✅ : tracé au glisser, étiquette de dimensions, `Échap`/clic
+droit pour annuler.
 - Vérif : sélection fluide et précise (DPI correct).
 
-**G3. Crop + flux** : recadrage de l'image gelée → vers l'aperçu (copie auto).
+**G3. Recadrage + flux** ✅ : `region::crop` → copie auto → aperçu.
 - Vérif : la zone capturée correspond à la sélection.
 
 ## Jalon H — Bibliothèque (base)
