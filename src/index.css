@@ -77,3 +77,10 @@ body {
 .window-preview body {
   background: transparent;
 }
+
+/* Fenêtre de sélection (overlay) : fond entièrement transparent. */
+.window-overlay,
+.window-overlay body {
+  background: transparent;
+  overflow: hidden;
+}

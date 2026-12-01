@@ -134,14 +134,21 @@ Préférences), cartes de capture rapide, captures récentes (scan du dossier).
 dossier et raccourci appliqués à chaud (scope `asset://` + `hotkeys::apply`).
 - Vérif : modifications persistées et appliquées.
 
-## Jalon F — Capture de fenêtre
+## Jalon F — Capture de fenêtre ✅ (terminé le 2026-12-01)
 
-**F1. Sélecteur au survol** : surbrillance de la fenêtre sous le curseur
-(`WindowFromPoint`, `DwmGetWindowAttribute`).
-- Vérif : la bonne fenêtre est surlignée.
+> Plan détaillé : `docs/superpowers/plans/2026-12-01-screencapt-sp1-jalon-f.md`.
+> Écarts assumés : l'overlay couvre le **moniteur sous le curseur** (pas le
+> bureau virtuel entier) ; la résolution ignore les fenêtres de **notre propre
+> process** puis remonte la chaîne Z-order (l'overlay étant au-dessus du
+> curseur) ; `PrintWindow` seul pour l'instant (repli **WGC** à venir).
 
-**F2. `capture/window.rs`** : capture de la fenêtre choisie (`PrintWindow`
-d'abord, **WGC** ensuite) → même flux que la capture écran.
+**F1. Sélecteur au survol** ✅ : fenêtre `overlay` transparente ; surbrillance de
+la fenêtre sous le curseur (`WindowFromPoint`, `DwmGetWindowAttribute`).
+- Vérif : la bonne fenêtre est surlignée, titre affiché.
+
+**F2. `capture/window.rs`** ✅ : capture de la fenêtre choisie (`PrintWindow`,
+`PW_RENDERFULLCONTENT`) → même flux que la capture écran (copie auto → aperçu →
+enregistrement).
 - Vérif : image de la fenêtre correcte.
 
 ## Jalon G — Capture de zone (overlay gelé)

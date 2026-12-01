@@ -116,7 +116,7 @@ export default function PreferencesView() {
           />
         </Field>
 
-        <Field label="Raccourci — Fenêtre" hint="actif au jalon F">
+        <Field label="Raccourci — Fenêtre" hint="appliqué immédiatement">
           <input
             className={inputClass}
             value={draft.hotkeys.window}

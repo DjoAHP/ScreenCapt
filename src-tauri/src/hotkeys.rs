@@ -1,11 +1,10 @@
-//! Raccourcis clavier globaux (jalon D, étendu en E5).
+//! Raccourcis clavier globaux (jalon D, étendu en E5 puis F4).
 //!
-//! Un seul raccourci est actif : la capture d'écran (`settings.hotkeys.screen`).
-//! Les raccourcis fenêtre et zone seront branchés aux jalons F et G.
-//!
-//! L'enregistrement se fait **côté Rust** : aucune capability JS n'est requise,
-//! et le raccourci est actif même quand ScreenCapt est en arrière-plan.
+//! Un raccourci **par mode** de capture (`screen`, `window` ; `region` au jalon
+//! G). L'enregistrement se fait **côté Rust** : aucune capability JS requise et
+//! le raccourci est actif même en arrière-plan.
 
+use std::collections::HashMap;
 use std::sync::Mutex;
 
 use tauri::{App, AppHandle, Manager};
@@ -13,51 +12,61 @@ use tauri_plugin_global_shortcut::{GlobalShortcutExt, ShortcutState};
 
 use crate::settings::Settings;
 
-/// Raccourci actuellement enregistré (évite un doublon à l'enregistrement).
-#[derive(Default)]
-pub struct ActiveHotkey(Mutex<Option<String>>);
+/// Mode de capture associé à un raccourci (clé stable).
+pub const MODE_SCREEN: &str = "screen";
+pub const MODE_WINDOW: &str = "window";
 
-/// Enregistre le raccourci de capture d'écran au démarrage.
+/// Accélérateur actuellement enregistré **par mode**.
+#[derive(Default)]
+pub struct ActiveHotkeys(Mutex<HashMap<&'static str, String>>);
+
+/// Enregistre les raccourcis au démarrage (écran + fenêtre).
 pub fn init(app: &App) -> tauri::Result<()> {
-    app.manage(ActiveHotkey::default());
-    let accelerator = Settings::load_or_default(app.app_handle()).hotkeys.screen;
-    apply(app.app_handle(), &accelerator);
+    app.manage(ActiveHotkeys::default());
+    let settings = Settings::load_or_default(app.app_handle());
+    apply(app.app_handle(), MODE_SCREEN, &settings.hotkeys.screen);
+    apply(app.app_handle(), MODE_WINDOW, &settings.hotkeys.window);
     Ok(())
 }
 
-/// (Ré)enregistre le raccourci de capture d'écran.
+/// (Ré)enregistre le raccourci d'un mode donné.
 ///
-/// Idempotent : si l'accélérateur est déjà actif, on ne fait rien (l'API refuse
-/// d'enregistrer deux fois le même raccourci). Sinon on retire l'ancien avant
-/// d'installer le nouveau, pour ne jamais laisser deux raccourcis actifs.
-pub fn apply(app: &AppHandle, accelerator: &str) {
-    let state = app.state::<ActiveHotkey>();
-    let mut current = state.0.lock().expect("verrou du raccourci empoisonné");
+/// Idempotent : si l'accélérateur est déjà actif pour ce mode, on ne fait rien.
+/// Sinon on retire l'ancien **du même mode** avant d'installer le nouveau, pour
+/// ne jamais laisser deux raccourcis actifs sur un même mode.
+pub fn apply(app: &AppHandle, mode: &'static str, accelerator: &str) {
+    let state = app.state::<ActiveHotkeys>();
+    let mut map = state.0.lock().expect("verrou des raccourcis empoisonné");
 
-    if current.as_deref() == Some(accelerator) {
+    if map.get(mode).map(String::as_str) == Some(accelerator) {
         return;
     }
 
     let manager = app.global_shortcut();
-    if let Some(old) = current.take() {
+    if let Some(old) = map.remove(mode) {
         if let Err(e) = manager.unregister(old.as_str()) {
             eprintln!("Ancien raccourci « {old} » non retiré : {e}");
         }
     }
 
-    // Le closure est **inline** dans `on_shortcut` : c'est ce qui permet à Rust
-    // d'inférer le type de `event` (un `let handler = |...|` perd ce contexte).
-    // Un raccourci déjà pris par une autre application ne doit pas bloquer :
-    // on journalise et on continue (le réglage reste enregistré côté store).
+    // Closure **inline** : c'est ce qui permet à Rust d'inférer le type de
+    // `event`. Un raccourci déjà pris par une autre application ne doit pas
+    // bloquer : on journalise et on continue (le réglage reste enregistré).
     match manager.on_shortcut(accelerator, move |app, _shortcut, event| {
-        // Déclenchement à l'**appui** uniquement (évite le doublon relâchement).
-        if event.state == ShortcutState::Pressed {
-            if let Err(e) = crate::commands::capture_screen_and_show(app) {
-                eprintln!("Capture via raccourci impossible : {e}");
-            }
+        if event.state != ShortcutState::Pressed {
+            return;
+        }
+        let result = match mode {
+            MODE_WINDOW => crate::overlay::show(app),
+            _ => crate::commands::capture_screen_and_show(app).map(|_| ()),
+        };
+        if let Err(e) = result {
+            eprintln!("Capture « {mode} » via raccourci impossible : {e}");
         }
     }) {
-        Ok(()) => *current = Some(accelerator.to_string()),
+        Ok(()) => {
+            map.insert(mode, accelerator.to_string());
+        }
         Err(e) => eprintln!("Raccourci « {accelerator} » non enregistré : {e}"),
     }
 }
