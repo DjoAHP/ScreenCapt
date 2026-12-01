@@ -208,9 +208,9 @@ pub fn window_target(
     crate::overlay::target(&app)
 }
 
-/// Annule la sélection de fenêtre (Échap ou clic droit).
+/// Annule la sélection en cours (Échap ou clic droit), quel que soit le mode.
 #[tauri::command]
-pub fn cancel_window_pick(app: tauri::AppHandle) -> AppResult<()> {
+pub fn cancel_pick(app: tauri::AppHandle) -> AppResult<()> {
     crate::overlay::hide(&app)
 }
 

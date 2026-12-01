@@ -1,80 +1,23 @@
-// Sélecteur de fenêtre (jalon F) : overlay transparent plein moniteur.
+// Fenêtre `overlay` : aiguille vers le sélecteur adapté au mode courant.
 //
-// Le backend résout la fenêtre sous le curseur et renvoie son rectangle en
-// pixels LOGIQUES locaux (déjà convertis) ; on l'interroge à intervalle court.
-// Un `box-shadow` énorme assombrit tout SAUF le rectangle ciblé.
+// Le backend décide du mode : `region_info` renvoie les infos de l'écran gelé
+// quand on est en **zone**, et `null` en **fenêtre** (jalon F).
 import { useEffect, useState } from "react";
-import {
-  cancelWindowPick,
-  confirmWindowPick,
-  windowTarget,
-  type WindowInfo,
-} from "../lib/tauri";
-
-/** Fréquence d'interrogation (ms) : ~22 Hz, fluide et peu coûteux. */
-const POLL_MS = 45;
+import { regionInfo, type RegionInfo } from "../lib/tauri";
+import RegionPicker from "./RegionPicker";
+import WindowPicker from "./WindowPicker";
 
 export default function OverlayWindow() {
-  const [target, setTarget] = useState<WindowInfo | null>(null);
+  const [info, setInfo] = useState<RegionInfo | null>(null);
+  const [ready, setReady] = useState(false);
 
-  // Suit la fenêtre sous le curseur.
   useEffect(() => {
-    let alive = true;
-    const tick = () => {
-      windowTarget()
-        .then((t) => {
-          if (alive) setTarget(t);
-        })
-        .catch(() => {
-          /* pas de fenêtre sélectionnable : on ne fait rien */
-        });
-    };
-    tick();
-    const id = window.setInterval(tick, POLL_MS);
-    return () => {
-      alive = false;
-      window.clearInterval(id);
-    };
+    regionInfo()
+      .then((i) => setInfo(i))
+      .catch(() => setInfo(null))
+      .finally(() => setReady(true));
   }, []);
 
-  // `Échap` annule.
-  useEffect(() => {
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key === "Escape") void cancelWindowPick();
-    };
-    window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
-  }, []);
-
-  return (
-    <div
-      className="fixed inset-0 cursor-crosshair select-none"
-      onClick={() => {
-        if (target) void confirmWindowPick();
-      }}
-      onContextMenu={(e) => {
-        e.preventDefault();
-        void cancelWindowPick();
-      }}
-    >
-      {target ? (
-        <div
-          className="pointer-events-none absolute rounded-[3px] outline-2 outline-accent"
-          style={{
-            left: target.x,
-            top: target.y,
-            width: target.width,
-            height: target.height,
-            boxShadow: "0 0 0 9999px rgba(0, 0, 0, 0.45)",
-          }}
-        >
-          <span className="absolute -top-7 left-0 max-w-[70vw] truncate rounded-md bg-accent px-2 py-0.5 text-[12px] font-semibold text-canvas">
-            {target.title || "(sans titre)"}
-          </span>
-        </div>
-      ) : (
-        <div className="absolute inset-0 bg-black/45" />
-      )}
-    </div>
-  );
+  if (!ready) return null;
+  return info ? <RegionPicker info={info} /> : <WindowPicker />;
 }

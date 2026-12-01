@@ -88,7 +88,7 @@ pub fn run() {
             commands::list_recent_captures,
             commands::pick_window,
             commands::window_target,
-            commands::cancel_window_pick,
+            commands::cancel_pick,
             commands::confirm_window_pick,
             commands::pick_region,
             commands::region_info,

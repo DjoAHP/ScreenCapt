@@ -6,6 +6,7 @@ import {
   captureScreen,
   getSettings,
   listRecentCaptures,
+  pickRegion,
   pickWindow,
   type CaptureFile,
   type Settings,
@@ -67,15 +68,15 @@ export default function HomeView() {
         Capture rapide et dernières captures
       </p>
 
-      {/* Cartes de capture. Écran et Fenêtre actifs ; Zone au jalon G. */}
+      {/* Cartes de capture. Écran, Fenêtre et Zone actifs en SP1. */}
       <div className="mt-5 grid gap-3 sm:grid-cols-3">
         <button
           type="button"
-          disabled
-          className="cursor-not-allowed rounded-[14px] border border-white/10 bg-white/5 p-3.5 text-left opacity-50"
+          onClick={() => void pickRegion().catch((e) => setError(String(e)))}
+          className="rounded-[14px] border border-white/12 bg-white/5 p-3.5 text-left transition hover:border-accent/50 hover:bg-accent/10 active:scale-[0.99]"
         >
           <span className="block text-[13px] font-semibold">Zone</span>
-          <span className="text-[11px] text-muted">{shortcuts?.region ?? "—"} · bientôt</span>
+          <span className="text-[11px] text-muted">{shortcuts?.region ?? "—"}</span>
         </button>
 
         <button
