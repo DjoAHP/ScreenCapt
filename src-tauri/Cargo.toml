@@ -34,8 +34,8 @@ tauri-plugin-global-shortcut = "2"
 serde = { version = "1", features = ["derive"] }
 serde_json = "1"
 
-# Décodage/encodage d'images (PNG, JPEG…). On n'active que ce qui est utile.
-image = { version = "0.25", default-features = false, features = ["png"] }
+# Décodage/encodage d'images (PNG, JPEG, WebP). On n'active que ce qui est utile.
+image = { version = "0.25", default-features = false, features = ["png", "jpeg", "webp"] }
 
 # API Windows natives (Win32). Le projet est Windows-only (v1) → dépendance
 # inconditionnelle. On active uniquement les modules utilisés (compilation plus
@@ -46,6 +46,7 @@ windows = { version = "0.62", features = [
   "Win32_System_DataExchange",
   "Win32_System_Memory",
   "Win32_System_Ole",
+  "Win32_System_SystemInformation",
   "Win32_UI_HiDpi",
   "Win32_UI_WindowsAndMessaging",
 ] }

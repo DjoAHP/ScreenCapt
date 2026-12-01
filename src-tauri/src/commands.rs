@@ -110,18 +110,34 @@ pub fn get_settings(app: tauri::AppHandle) -> AppResult<crate::settings::Setting
     crate::settings::load(&app)
 }
 
-/// Persiste les réglages fournis par le frontend.
+/// Persiste les réglages, puis **applique** ce qui doit l'être tout de suite :
+/// le dossier pour le protocole `asset://` et le raccourci de capture d'écran.
 #[tauri::command]
 pub fn set_settings(
     app: tauri::AppHandle,
     settings: crate::settings::Settings,
 ) -> AppResult<()> {
-    crate::settings::save(&app, &settings)
+    crate::settings::save(&app, &settings)?;
+
+    // Les vignettes de l'Accueil sont chargées via `convertFileSrc`, donc
+    // `asset://`. Le scope statique de `tauri.conf.json` ne couvre que
+    // `$PICTURE`/`$TEMP` : un dossier personnalisé doit être autorisé ici.
+    app.asset_protocol_scope()
+        .allow_directory(&settings.save_dir, true)
+        .map_err(|e| AppError::Message(format!("Dossier non autorisé : {e}")))?;
+
+    // Applique le raccourci à chaud (pas besoin de relancer l'application).
+    crate::hotkeys::apply(&app, &settings.hotkeys.screen);
+
+    Ok(())
 }
 
 /// Enregistre la capture `path` dans le dossier configuré et renvoie le chemin
-/// final. Le format reste **PNG** pour ce jalon : la conversion JPEG/WebP et le
-/// nommage modèle relèvent du jalon E1.
+/// final.
+///
+/// Le PNG temporaire produit par la capture est **relu puis réencodé** au format
+/// choisi dans les réglages (`settings.format`). On perd un aller-retour disque
+/// mais on évite de maintenir un cache d'images en mémoire.
 #[tauri::command]
 pub fn save_capture(app: tauri::AppHandle, path: String) -> AppResult<String> {
     let settings = crate::settings::load(&app)?;
@@ -129,12 +145,25 @@ pub fn save_capture(app: tauri::AppHandle, path: String) -> AppResult<String> {
     let dir = std::path::PathBuf::from(&settings.save_dir);
     std::fs::create_dir_all(&dir)?;
 
-    let stamp = std::time::SystemTime::now()
-        .duration_since(std::time::UNIX_EPOCH)
-        .map(|d| d.as_secs())
-        .unwrap_or(0);
-    let dest = dir.join(format!("ScreenCapt-{stamp}.png"));
+    let image = image::open(&path)
+        .map_err(|e| AppError::Message(format!("Lecture de la capture impossible : {e}")))?;
 
-    std::fs::copy(&path, &dest)?;
+    let name = crate::storage::naming::file_name(
+        &crate::storage::naming::timestamp(),
+        crate::storage::extension(settings.format),
+    );
+    let dest = dir.join(name);
+
+    crate::storage::encode(&image, &dest, settings.format)?;
     Ok(dest.to_string_lossy().into_owned())
+}
+
+/// Liste les captures récentes du dossier configuré (Accueil, jalon E2).
+#[tauri::command]
+pub fn list_recent_captures(
+    app: tauri::AppHandle,
+    limit: usize,
+) -> AppResult<Vec<crate::storage::recent::CaptureFile>> {
+    let settings = crate::settings::load(&app)?;
+    crate::storage::recent::list(std::path::Path::new(&settings.save_dir), limit)
 }

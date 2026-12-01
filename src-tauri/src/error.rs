@@ -43,6 +43,14 @@ impl From<std::io::Error> for AppError {
     }
 }
 
+// Conversion automatique : permet d'utiliser `?` sur les opérations
+// d'encodage d'image (module `storage`).
+impl From<image::ImageError> for AppError {
+    fn from(e: image::ImageError) -> Self {
+        AppError::Message(format!("Erreur d'image : {e}"))
+    }
+}
+
 // Sérialisation vers le frontend : on expose un objet `{ kind, message }`.
 impl serde::Serialize for AppError {
     fn serialize<S>(&self, serializer: S) -> Result<S::Ok, S::Error>
