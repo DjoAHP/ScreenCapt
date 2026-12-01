@@ -1,8 +1,8 @@
 //! Raccourcis clavier globaux (jalon D, étendu en E5, F4 puis G4).
 //!
-//! Un raccourci **par mode** de capture (`screen`, `window`, `region`).
-//! L'enregistrement se fait **côté Rust** : aucune capability JS requise et
-//! le raccourci est actif même en arrière-plan.
+//! Un raccourci **par mode** de capture (`screen`, `window`, `region`) — les
+//! clés vivent dans `modes.rs`. L'enregistrement se fait **côté Rust** : aucune
+//! capability JS requise et le raccourci est actif même en arrière-plan.
 
 use std::collections::HashMap;
 use std::sync::Mutex;
@@ -10,12 +10,8 @@ use std::sync::Mutex;
 use tauri::{App, AppHandle, Manager};
 use tauri_plugin_global_shortcut::{GlobalShortcutExt, ShortcutState};
 
+use crate::modes;
 use crate::settings::Settings;
-
-/// Mode de capture associé à un raccourci (clé stable).
-pub const MODE_SCREEN: &str = "screen";
-pub const MODE_WINDOW: &str = "window";
-pub const MODE_REGION: &str = "region";
 
 /// Accélérateur actuellement enregistré **par mode**.
 #[derive(Default)]
@@ -25,9 +21,9 @@ pub struct ActiveHotkeys(Mutex<HashMap<&'static str, String>>);
 pub fn init(app: &App) -> tauri::Result<()> {
     app.manage(ActiveHotkeys::default());
     let settings = Settings::load_or_default(app.app_handle());
-    apply(app.app_handle(), MODE_SCREEN, &settings.hotkeys.screen);
-    apply(app.app_handle(), MODE_WINDOW, &settings.hotkeys.window);
-    apply(app.app_handle(), MODE_REGION, &settings.hotkeys.region);
+    apply(app.app_handle(), modes::SCREEN, &settings.hotkeys.screen);
+    apply(app.app_handle(), modes::WINDOW, &settings.hotkeys.window);
+    apply(app.app_handle(), modes::REGION, &settings.hotkeys.region);
     Ok(())
 }
 
@@ -58,13 +54,8 @@ pub fn apply(app: &AppHandle, mode: &'static str, accelerator: &str) {
         if event.state != ShortcutState::Pressed {
             return;
         }
-        let result = match mode {
-            MODE_WINDOW => crate::overlay::show_window(app),
-            MODE_REGION => crate::overlay::show_region(app),
-            _ => crate::commands::capture_screen_and_show(app).map(|_| ()),
-        };
-        if let Err(e) = result {
-            eprintln!("Capture « {mode} » via raccourci impossible : {e}");
+        if let Err(e) = crate::modes::trigger(app, mode) {
+            eprintln!("Action « {mode} » via raccourci impossible : {e}");
         }
     }) {
         Ok(()) => {

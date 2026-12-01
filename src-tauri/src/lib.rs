@@ -13,6 +13,7 @@ mod error;
 #[allow(dead_code)] // Noms d'événements branchés au jalon D (aperçu/raccourcis).
 mod events;
 mod hotkeys;
+mod modes;
 mod overlay;
 mod preview;
 mod settings;

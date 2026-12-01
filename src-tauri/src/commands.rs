@@ -121,9 +121,9 @@ pub fn set_settings(
         .map_err(|e| AppError::Message(format!("Dossier non autorisé : {e}")))?;
 
     // Applique les raccourcis à chaud (pas besoin de relancer l'application).
-    crate::hotkeys::apply(&app, crate::hotkeys::MODE_SCREEN, &settings.hotkeys.screen);
-    crate::hotkeys::apply(&app, crate::hotkeys::MODE_WINDOW, &settings.hotkeys.window);
-    crate::hotkeys::apply(&app, crate::hotkeys::MODE_REGION, &settings.hotkeys.region);
+    crate::hotkeys::apply(&app, crate::modes::SCREEN, &settings.hotkeys.screen);
+    crate::hotkeys::apply(&app, crate::modes::WINDOW, &settings.hotkeys.window);
+    crate::hotkeys::apply(&app, crate::modes::REGION, &settings.hotkeys.region);
 
     Ok(())
 }

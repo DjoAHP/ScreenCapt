@@ -51,23 +51,18 @@ pub fn init(app: &App) -> tauri::Result<()> {
 fn handle_menu(app: &AppHandle, id: &str) {
     match id {
         ID_OPEN | ID_SETTINGS => focus_main(app),
-        ID_SCREEN => {
-            if let Err(e) = crate::commands::capture_screen_and_show(app) {
-                eprintln!("Capture depuis le tray impossible : {e}");
-            }
-        }
-        ID_WINDOW => {
-            if let Err(e) = crate::overlay::show_window(app) {
-                eprintln!("Ouverture du sélecteur depuis le tray impossible : {e}");
-            }
-        }
-        ID_REGION => {
-            if let Err(e) = crate::overlay::show_region(app) {
-                eprintln!("Ouverture du sélecteur de zone depuis le tray impossible : {e}");
-            }
-        }
+        ID_SCREEN => run_mode(app, crate::modes::SCREEN),
+        ID_WINDOW => run_mode(app, crate::modes::WINDOW),
+        ID_REGION => run_mode(app, crate::modes::REGION),
         ID_QUIT => app.exit(0),
         _ => {}
+    }
+}
+
+/// Déclenche un mode de capture, en journalisant un éventuel échec.
+fn run_mode(app: &AppHandle, mode: &str) {
+    if let Err(e) = crate::modes::trigger(app, mode) {
+        eprintln!("Capture « {mode} » depuis le tray impossible : {e}");
     }
 }
 
