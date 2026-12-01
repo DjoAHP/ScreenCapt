@@ -13,6 +13,7 @@
 pub mod encode;
 pub mod monitor;
 pub mod screen;
+pub mod window;
 
 use crate::capture::monitor::MonitorInfo;
 use crate::capture::screen::GdiCapturer;

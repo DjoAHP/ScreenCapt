@@ -77,19 +77,28 @@ sélection d'enfants (toujours le **top-level** via `GetAncestor(GA_ROOT)`).
 - [ ] **Step 1 : Ajouter les features `windows` nécessaires**
 
 Dans `src-tauri/Cargo.toml`, dans la liste `features` de la dépendance
-`windows`, ajouter ces trois entrées (garder l'ordre alphabétique **logique**
-utilisé dans le fichier) :
+`windows`, remplacer la liste actuelle par exactement :
 
 ```toml
+windows = { version = "0.62", features = [
+  "Win32_Foundation",
   "Win32_Graphics_Dwm",
+  "Win32_Graphics_Gdi",
+  "Win32_Storage_Xps",
+  "Win32_System_DataExchange",
+  "Win32_System_Memory",
+  "Win32_System_Ole",
+  "Win32_System_SystemInformation",
   "Win32_System_Threading",
+  "Win32_UI_HiDpi",
+  "Win32_UI_WindowsAndMessaging",
+] }
 ```
 
-et vérifier que `"Win32_UI_WindowsAndMessaging"` est déjà présent (oui). La liste
-doit contenir au moins : `Win32_Foundation`, `Win32_Graphics_Dwm`,
-`Win32_Graphics_Gdi`, `Win32_System_DataExchange`, `Win32_System_Memory`,
-`Win32_System_Ole`, `Win32_System_SystemInformation`, `Win32_System_Threading`,
-`Win32_UI_HiDpi`, `Win32_UI_WindowsAndMessaging`.
+> Trois features **ajoutées** : `Win32_Graphics_Dwm` (`DwmGetWindowAttribute`),
+> `Win32_Storage_Xps` (`PrintWindow` + `PRINT_WINDOW_FLAGS`) et
+> `Win32_System_Threading` (`GetCurrentProcessId`). Signatures vérifiées dans
+> `windows-0.62.2` (source du registre Cargo).
 
 > Rappel : un commentaire `#` (pas `//`) dans un `Cargo.toml`, sinon
 > `error: key with no value, expected '='`.
@@ -121,14 +130,15 @@ use windows::Win32::Graphics::Dwm::{
     DwmGetWindowAttribute, DWMWA_CLOAKED, DWMWA_EXTENDED_FRAME_BOUNDS,
 };
 use windows::Win32::Graphics::Gdi::{
-    CreateCompatibleDC, CreateDIBSection, DeleteDC, DeleteObject, GetDC, PrintWindow, ReleaseDC,
-    SelectObject, BITMAPINFO, BITMAPINFOHEADER, BI_RGB, DIB_RGB_COLORS, HDC, HGDIOBJ,
-    PW_RENDERFULLCONTENT,
+    CreateCompatibleDC, CreateDIBSection, DeleteDC, DeleteObject, GetDC, ReleaseDC, SelectObject,
+    BITMAPINFO, BITMAPINFOHEADER, BI_RGB, DIB_RGB_COLORS, HDC, HGDIOBJ,
 };
+use windows::Win32::Storage::Xps::{PrintWindow, PRINT_WINDOW_FLAGS};
 use windows::Win32::System::Threading::GetCurrentProcessId;
 use windows::Win32::UI::WindowsAndMessaging::{
     GetAncestor, GetCursorPos, GetWindow, GetWindowRect, GetWindowTextW,
     GetWindowThreadProcessId, IsIconic, IsWindowVisible, WindowFromPoint, GA_ROOT, GW_HWNDNEXT,
+    PW_RENDERFULLCONTENT,
 };
 
 use crate::capture::CaptureImage;
@@ -279,11 +289,12 @@ fn resolve() -> AppResult<(HWND, WindowInfo)> {
             ));
         }
 
-        let next = unsafe { GetWindow(hwnd, GW_HWNDNEXT) };
-        if next.is_invalid() {
-            break;
+        // `GetWindow` renvoie un `Result` (fenêtre suivante ou erreur en fin de
+        // chaîne) : on s'arrête proprement.
+        match unsafe { GetWindow(hwnd, GW_HWNDNEXT) } {
+            Ok(next) => hwnd = next,
+            Err(_) => break,
         }
-        hwnd = next;
     }
 
     Err(AppError::Message(
@@ -353,7 +364,7 @@ fn capture_window(hwnd: HWND, width: i32, height: i32) -> AppResult<CaptureImage
     let old_obj = unsafe { SelectObject(mem_dc, HGDIOBJ(dib.0)) };
 
     // `PW_RENDERFULLCONTENT` force le rendu complet (fenêtres DWM/accélérées).
-    let printed = unsafe { PrintWindow(hwnd, mem_dc, PW_RENDERFULLCONTENT) };
+    let printed = unsafe { PrintWindow(hwnd, mem_dc, PRINT_WINDOW_FLAGS(PW_RENDERFULLCONTENT)) };
 
     let result = if printed.as_bool() {
         let len = (width as usize) * 4 * (height as usize);
