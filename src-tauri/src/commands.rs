@@ -110,13 +110,26 @@ pub fn get_settings(app: tauri::AppHandle) -> AppResult<crate::settings::Setting
     crate::settings::load(&app)
 }
 
-/// Persiste les réglages fournis par le frontend.
+/// Persiste les réglages, puis **applique** ce qui doit l'être tout de suite :
+/// le dossier pour le protocole `asset://` et le raccourci de capture d'écran.
 #[tauri::command]
 pub fn set_settings(
     app: tauri::AppHandle,
     settings: crate::settings::Settings,
 ) -> AppResult<()> {
-    crate::settings::save(&app, &settings)
+    crate::settings::save(&app, &settings)?;
+
+    // Les vignettes de l'Accueil sont chargées via `convertFileSrc`, donc
+    // `asset://`. Le scope statique de `tauri.conf.json` ne couvre que
+    // `$PICTURE`/`$TEMP` : un dossier personnalisé doit être autorisé ici.
+    app.asset_protocol_scope()
+        .allow_directory(&settings.save_dir, true)
+        .map_err(|e| AppError::Message(format!("Dossier non autorisé : {e}")))?;
+
+    // Applique le raccourci à chaud (pas besoin de relancer l'application).
+    crate::hotkeys::apply(&app, &settings.hotkeys.screen);
+
+    Ok(())
 }
 
 /// Enregistre la capture `path` dans le dossier configuré et renvoie le chemin

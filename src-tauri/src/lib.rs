@@ -59,6 +59,15 @@ pub fn run() {
             // Icône de la barre système + menu (jalon B2).
             crate::tray::init(app)?;
 
+            // Autorise dès le démarrage le dossier d'enregistrement configuré,
+            // pour que les vignettes (protocole `asset://`) s'affichent même si
+            // l'utilisateur a choisi un dossier hors `$PICTURE` lors d'une
+            // session précédente.
+            let settings = crate::settings::Settings::load_or_default(app.handle());
+            let _ = app
+                .asset_protocol_scope()
+                .allow_directory(&settings.save_dir, true);
+
             // Raccourcis globaux (jalon D4).
             crate::hotkeys::init(app)?;
 

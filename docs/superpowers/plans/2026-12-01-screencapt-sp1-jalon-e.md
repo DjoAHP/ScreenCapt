@@ -1080,18 +1080,18 @@ pub fn apply(app: &AppHandle, accelerator: &str) {
         }
     }
 
-    let handler = move |app: &AppHandle, _shortcut, event| {
+    // Le closure est **inline** dans `on_shortcut` : c'est ce qui permet à Rust
+    // d'inférer le type de `event` (un `let handler = |...|` perd ce contexte).
+    // Un raccourci déjà pris par une autre application ne doit pas bloquer :
+    // on journalise et on continue (le réglage reste enregistré côté store).
+    match manager.on_shortcut(accelerator, move |app, _shortcut, event| {
         // Déclenchement à l'**appui** uniquement (évite le doublon relâchement).
         if event.state == ShortcutState::Pressed {
             if let Err(e) = crate::commands::capture_screen_and_show(app) {
                 eprintln!("Capture via raccourci impossible : {e}");
             }
         }
-    };
-
-    // Un raccourci déjà pris par une autre application ne doit pas bloquer :
-    // on journalise et on continue (le réglage reste enregistré côté store).
-    match manager.on_shortcut(accelerator, handler) {
+    }) {
         Ok(()) => *current = Some(accelerator.to_string()),
         Err(e) => eprintln!("Raccourci « {accelerator} » non enregistré : {e}"),
     }
@@ -1140,7 +1140,7 @@ Dans `src-tauri/src/lib.rs`, dans `setup`, **juste avant** `crate::hotkeys::init
             // pour que les vignettes (protocole `asset://`) s'affichent même si
             // l'utilisateur a choisi un dossier hors `$PICTURE` lors d'une
             // session précédente.
-            let settings = crate::settings::load_or_default(app.handle());
+            let settings = crate::settings::Settings::load_or_default(app.handle());
             let _ = app
                 .asset_protocol_scope()
                 .allow_directory(&settings.save_dir, true);
