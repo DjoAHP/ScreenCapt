@@ -21,9 +21,9 @@ pub const ID_QUIT: &str = "tray-quit";
 pub fn init(app: &App) -> tauri::Result<()> {
     let open = MenuItem::with_id(app, ID_OPEN, "Ouvrir ScreenCapt", true, None::<&str>)?;
     let screen = MenuItem::with_id(app, ID_SCREEN, "Capturer l'écran", true, None::<&str>)?;
-    // Jalon F : la capture de fenêtre est active ; la zone (G) reste désactivée.
+    // Jalons F et G : fenêtre et zone actives.
     let window = MenuItem::with_id(app, ID_WINDOW, "Capturer une fenêtre", true, None::<&str>)?;
-    let region = MenuItem::with_id(app, ID_REGION, "Capturer une zone", false, None::<&str>)?;
+    let region = MenuItem::with_id(app, ID_REGION, "Capturer une zone", true, None::<&str>)?;
     let settings = MenuItem::with_id(app, ID_SETTINGS, "Préférences", true, None::<&str>)?;
     let quit = MenuItem::with_id(app, ID_QUIT, "Quitter", true, None::<&str>)?;
     let separator = PredefinedMenuItem::separator(app)?;
@@ -59,6 +59,11 @@ fn handle_menu(app: &AppHandle, id: &str) {
         ID_WINDOW => {
             if let Err(e) = crate::overlay::show_window(app) {
                 eprintln!("Ouverture du sélecteur depuis le tray impossible : {e}");
+            }
+        }
+        ID_REGION => {
+            if let Err(e) = crate::overlay::show_region(app) {
+                eprintln!("Ouverture du sélecteur de zone depuis le tray impossible : {e}");
             }
         }
         ID_QUIT => app.exit(0),
