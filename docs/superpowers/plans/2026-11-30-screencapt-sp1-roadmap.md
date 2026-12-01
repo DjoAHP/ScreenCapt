@@ -169,13 +169,21 @@ droit pour annuler.
 **G3. Recadrage + flux** ✅ : `region::crop` → copie auto → aperçu.
 - Vérif : la zone capturée correspond à la sélection.
 
-## Jalon H — Bibliothèque (base)
+## Jalon H — Bibliothèque (base) ✅ (terminé le 2026-12-01)
 
-**H1. `storage/db.rs`** (SQLite) : schéma `captures`, insertion, index.
-- Vérif : une ligne est créée par capture.
+> Plan détaillé : `docs/superpowers/plans/2026-12-01-screencapt-sp1-jalon-h.md`.
+> Écarts assumés : l'Accueil **continue de lire le dossier** (la base est la
+> source de vérité en écriture, branchée à l'UI en SP3) ; aucun « backfill » des
+> captures déjà présentes sur le disque.
 
-**H2. Commande `list_captures(limit, offset, query)`** (métadonnées).
-- Vérif : renvoie les captures récentes.
+**H1. `storage/db.rs`** ✅ (SQLite) : schéma `captures`, insertion au mieux dans
+`save_capture`, index `created_at`.
+- Vérif : une ligne est créée par capture **enregistrée**.
+
+**H2. Commande `list_captures(limit, offset, query)`** ✅ (métadonnées, filtre
+`LIKE` sur le nom).
+- Vérif : renvoie les captures indexées, triées de la plus récente à la plus
+  ancienne.
 
 > La **fenêtre Bibliothèque complète** (grille, recherche, réédition) relève de
 > **SP3**.
