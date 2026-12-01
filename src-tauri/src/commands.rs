@@ -120,8 +120,11 @@ pub fn set_settings(
 }
 
 /// Enregistre la capture `path` dans le dossier configuré et renvoie le chemin
-/// final. Le format reste **PNG** pour ce jalon : la conversion JPEG/WebP et le
-/// nommage modèle relèvent du jalon E1.
+/// final.
+///
+/// Le PNG temporaire produit par la capture est **relu puis réencodé** au format
+/// choisi dans les réglages (`settings.format`). On perd un aller-retour disque
+/// mais on évite de maintenir un cache d'images en mémoire.
 #[tauri::command]
 pub fn save_capture(app: tauri::AppHandle, path: String) -> AppResult<String> {
     let settings = crate::settings::load(&app)?;
@@ -129,12 +132,15 @@ pub fn save_capture(app: tauri::AppHandle, path: String) -> AppResult<String> {
     let dir = std::path::PathBuf::from(&settings.save_dir);
     std::fs::create_dir_all(&dir)?;
 
-    let stamp = std::time::SystemTime::now()
-        .duration_since(std::time::UNIX_EPOCH)
-        .map(|d| d.as_secs())
-        .unwrap_or(0);
-    let dest = dir.join(format!("ScreenCapt-{stamp}.png"));
+    let image = image::open(&path)
+        .map_err(|e| AppError::Message(format!("Lecture de la capture impossible : {e}")))?;
 
-    std::fs::copy(&path, &dest)?;
+    let name = crate::storage::naming::file_name(
+        &crate::storage::naming::timestamp(),
+        crate::storage::extension(settings.format),
+    );
+    let dest = dir.join(name);
+
+    crate::storage::encode(&image, &dest, settings.format)?;
     Ok(dest.to_string_lossy().into_owned())
 }

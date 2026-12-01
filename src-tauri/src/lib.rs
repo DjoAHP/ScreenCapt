@@ -15,6 +15,7 @@ mod events;
 mod hotkeys;
 mod preview;
 mod settings;
+mod storage;
 mod tray;
 
 use tauri::Manager;
