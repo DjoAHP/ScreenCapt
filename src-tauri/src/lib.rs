@@ -72,6 +72,7 @@ pub fn run() {
             commands::copy_screen,
             commands::hide_preview,
             commands::save_capture,
+            commands::list_recent_captures,
             commands::get_settings,
             commands::set_settings,
         ])

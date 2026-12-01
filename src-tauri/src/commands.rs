@@ -144,3 +144,13 @@ pub fn save_capture(app: tauri::AppHandle, path: String) -> AppResult<String> {
     crate::storage::encode(&image, &dest, settings.format)?;
     Ok(dest.to_string_lossy().into_owned())
 }
+
+/// Liste les captures récentes du dossier configuré (Accueil, jalon E2).
+#[tauri::command]
+pub fn list_recent_captures(
+    app: tauri::AppHandle,
+    limit: usize,
+) -> AppResult<Vec<crate::storage::recent::CaptureFile>> {
+    let settings = crate::settings::load(&app)?;
+    crate::storage::recent::list(std::path::Path::new(&settings.save_dir), limit)
+}

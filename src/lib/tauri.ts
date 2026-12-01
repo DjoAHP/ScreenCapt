@@ -58,6 +58,21 @@ export function saveCapture(path: string): Promise<string> {
   return invoke<string>("save_capture", { path });
 }
 
+/** Métadonnées d'une capture déjà enregistrée (miroir de `CaptureFile`). */
+export interface CaptureFile {
+  path: string;
+  name: string;
+  width: number;
+  height: number;
+  size: number;
+  modified_ms: number;
+}
+
+/** Liste les captures récentes du dossier configuré. */
+export function listRecentCaptures(limit = 12): Promise<CaptureFile[]> {
+  return invoke<CaptureFile[]>("list_recent_captures", { limit });
+}
+
 /** Format de fichier d'export. */
 export type ExportFormat = "png" | "jpeg" | "webp";
 
