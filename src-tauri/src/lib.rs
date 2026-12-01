@@ -32,6 +32,14 @@ const WINDOW_ICON: &[u8] = include_bytes!("../icons/128x128.png");
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
     tauri::Builder::default()
+        // L'état du sélecteur (jalon F) est enregistré **sur le Builder**, donc
+        // avant la création des fenêtres. Tauri crée les fenêtres déclarées
+        // dans `tauri.conf.json` (et lance le chargement de leur WebView) AVANT
+        // d'appeler `setup()` : l'`overlay` préchargé pouvait ainsi invoquer
+        // `region_info` avant que l'état n'existe, ce qui paniquait
+        // (« state() called before manage() »). Enregistré ici, l'état est placé
+        // dans l'`AppManager` avant toute fenêtre : plus aucune course.
+        .manage(crate::overlay::PickerState::default())
         .plugin(tauri_plugin_single_instance::init(|app, _args, _cwd| {
             // Une 2e instance a été détectée puis fermée : on remonte la nôtre.
             if let Some(window) = app.get_webview_window("main") {
@@ -73,9 +81,6 @@ pub fn run() {
 
             // Raccourcis globaux (jalon D4).
             crate::hotkeys::init(app)?;
-
-            // État du sélecteur de fenêtre (jalon F).
-            app.manage(crate::overlay::PickerState::default());
 
             Ok(())
         })
