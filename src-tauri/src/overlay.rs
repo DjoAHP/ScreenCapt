@@ -12,7 +12,7 @@ use std::path::PathBuf;
 use std::sync::Mutex;
 
 use serde::{Deserialize, Serialize};
-use tauri::{AppHandle, Manager, PhysicalPosition, PhysicalSize};
+use tauri::{AppHandle, Emitter, Manager, PhysicalPosition, PhysicalSize};
 
 use crate::capture::encode;
 use crate::capture::monitor::{self, MonitorInfo};
@@ -242,7 +242,8 @@ fn place(app: &AppHandle, monitor: &MonitorInfo, title: &str) -> AppResult<()> {
     Ok(())
 }
 
-/// Affiche l'overlay et lui donne le focus (pour capter le clavier).
+/// Affiche l'overlay, lui donne le focus (pour capter le clavier) et **prévient
+/// le front** qu'il doit relire son mode (fenêtre ou zone).
 fn reveal(app: &AppHandle) -> AppResult<()> {
     let window = app
         .get_webview_window("overlay")
@@ -253,5 +254,8 @@ fn reveal(app: &AppHandle) -> AppResult<()> {
     window
         .set_focus()
         .map_err(|e| AppError::Message(format!("overlay focus : {e}")))?;
+    // La fenêtre est préchargée : sans cet événement, le composant figerait le
+    // mode lu à son montage (au démarrage) au lieu du mode courant.
+    let _ = app.emit(crate::events::OVERLAY_OPENED, ());
     Ok(())
 }

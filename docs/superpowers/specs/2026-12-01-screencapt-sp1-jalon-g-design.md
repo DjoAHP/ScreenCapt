@@ -62,11 +62,20 @@ PickerKind =
 
 ### 3.2 Sélection du mode côté front
 
-Aucune commande « mode » dédiée : au montage, le composant overlay appelle
-`region_info()`.
+Aucune commande « mode » dédiée : le composant overlay appelle `region_info()`.
 
-- `null` → mode **fenêtre** → composant actuel `OverlayWindow` (inchangé).
+- `null` → mode **fenêtre** → composant `WindowPicker`.
 - objet `{ path, width, height, scale }` → mode **zone** → composant `RegionPicker`.
+
+⚠️ **Point critique (correctif post-implémentation).** La fenêtre `overlay` est
+**préchargée au démarrage** (créée cachée par `tauri.conf.json`) : son composant
+React se **monte une seule fois**, au lancement. Un simple `useEffect(..., [])`
+lirait donc le mode à ce moment-là (où l'état est vide) et le **figerait sur
+« fenêtre » pour toute la session** — le mode zone ne s'afficherait jamais.
+
+Solution retenue : le backend **émet l'événement `overlay-opened`** (`events.rs`)
+à chaque `show` de l'overlay, et le front **relit `region_info()`** à chaque
+réception. Voir §4.6 et §5.1.
 
 ### 3.3 Pourquoi un overlay gelé plutôt que transparent
 
@@ -141,16 +150,28 @@ Renommages / ajouts :
 - `tray.rs` : entrée « Zone » **activée** → `overlay::show_region`.
 - `lib.rs` : commandes `pick_region`, `region_info`, `confirm_region` enregistrées.
 
+### 4.6 `events.rs` — événement `overlay-opened`
+
+- Nouvelle constante `OVERLAY_OPENED = "overlay-opened"`.
+- Émis par `overlay::reveal` (appelé par `show_window` **et** `show_region`)
+  **après** l'affichage et le focus : le front relit alors son mode.
+
+Ce mécanisme est la conséquence directe du préchargement de la fenêtre `overlay`
+(voir §3.2) : sans lui, le mode serait figé au premier montage.
+
 ---
 
 ## 5. Composants frontend
 
 ### 5.1 `windows/OverlayWindow.tsx` — aiguillage
 
-Au montage : `regionInfo()`.
+Au montage **et à chaque ouverture** (événement `overlay-opened`) : `regionInfo()`.
 
-- `null` → rend le sélecteur de fenêtre actuel (comportement F inchangé).
+- `null` → rend `WindowPicker` (comportement F).
 - non `null` → rend `<RegionPicker info={...} />`.
+
+Le composant s'abonne via `listen("overlay-opened", refresh)` : c'est ce qui
+corrige le mode figé au montage (voir §3.2).
 
 ### 5.2 `windows/RegionPicker.tsx` (nouveau)
 
