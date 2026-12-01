@@ -113,17 +113,25 @@ top*, affichant l'image via `convertFileSrc(path)`.
 « Copié ✓ », exclusion des fenêtres via `WDA_EXCLUDEFROMCAPTURE`.
 - Vérif : l'aperçu n'apparaît pas dans une capture.
 
-## Jalon E — Enregistrement & réglages UI
+## Jalon E — Enregistrement & réglages UI ✅ (terminé le 2026-12-01)
 
-**E1. Commande `save_capture`** : déplace/encode vers le dossier configurable,
-nom de fichier par défaut, format par défaut.
+> Plan détaillé : `docs/superpowers/plans/2026-12-01-screencapt-sp1-jalon-e.md`
+> (découpé en E1…E6 ; le découpage E1/E2/E3 ci-dessous reste la référence
+> fonctionnelle). Écarts assumés : `save_capture` **encode** au format choisi et
+> nomme `ScreenCapt-AAAAMMJJ-HHMMSS.<ext>` ; les « captures récentes » lisent le
+> **dossier** d'enregistrement (la base `list_captures` reste au jalon H) ; le
+> raccourci de capture d'écran est ré-appliqué à chaud depuis les Préférences.
+
+**E1. Commande `save_capture`** ✅ : encode vers le dossier configurable, nom
+`ScreenCapt-AAAAMMJJ-HHMMSS.<ext>`, format PNG/JPEG/WebP (réglable).
 - Vérif : fichier enregistré au bon endroit, au bon format.
 
-**E2. Fenêtre principale (`main`) — Accueil** : navigation (Accueil · Bibliothèque ·
-Préférences), cartes de capture rapide, captures récentes (lecture `list_captures`).
+**E2. Fenêtre principale (`main`) — Accueil** ✅ : navigation (Accueil · Bibliothèque ·
+Préférences), cartes de capture rapide, captures récentes (scan du dossier).
 - Vérif : maquette reproduite visuellement.
 
-**E3. Préférences** : formulaire dossier / format / raccourcis (via `settings`).
+**E3. Préférences** ✅ : formulaire dossier / format / raccourcis (via `settings`) ;
+dossier et raccourci appliqués à chaud (scope `asset://` + `hotkeys::apply`).
 - Vérif : modifications persistées et appliquées.
 
 ## Jalon F — Capture de fenêtre
