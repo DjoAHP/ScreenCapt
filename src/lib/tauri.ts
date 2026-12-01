@@ -105,6 +105,8 @@ export interface Hotkeys {
   screen: string;
   window: string;
   region: string;
+  /** Raccourci de bascule de la barre flottante. */
+  floating_bar: string;
 }
 
 /** Réglages persistés de l'application. */
@@ -182,4 +184,17 @@ export function regionInfo(): Promise<RegionInfo | null> {
 /** Valide la sélection de zone (coins logiques). */
 export function confirmRegion(corners: PickCorners): Promise<void> {
   return invoke<void>("confirm_region", { corners });
+}
+
+/** Modes proposés par la barre flottante (miroir des clés `modes.rs`). */
+export type FloatingBarMode = "screen" | "window" | "region";
+
+/** Masque la barre flottante (bouton Fermer, touche Échap). */
+export function hideFloatingBar(): Promise<void> {
+  return invoke<void>("hide_floating_bar");
+}
+
+/** Masque la barre **puis** déclenche le mode demandé. */
+export function floatingBarRun(mode: FloatingBarMode): Promise<void> {
+  return invoke<void>("floating_bar_run", { mode });
 }

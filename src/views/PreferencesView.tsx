@@ -133,6 +133,15 @@ export default function PreferencesView() {
             spellCheck={false}
           />
         </Field>
+
+        <Field label="Raccourci — Barre flottante" hint="appliqué immédiatement">
+          <input
+            className={inputClass}
+            value={draft.hotkeys.floating_bar}
+            onChange={(e) => patchHotkey("floating_bar", e.target.value)}
+            spellCheck={false}
+          />
+        </Field>
       </div>
 
       <div className="mt-4 flex items-center gap-3">

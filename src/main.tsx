@@ -1,6 +1,7 @@
 import React from "react";
 import ReactDOM from "react-dom/client";
 import { getCurrentWindow } from "@tauri-apps/api/window";
+import FloatingBarWindow from "./windows/FloatingBarWindow";
 import MainWindow from "./windows/MainWindow";
 import OverlayWindow from "./windows/OverlayWindow";
 import PreviewWindow from "./windows/PreviewWindow";
@@ -16,6 +17,9 @@ if (label === "preview") {
 if (label === "overlay") {
   document.documentElement.classList.add("window-overlay");
 }
+if (label === "floating-bar") {
+  document.documentElement.classList.add("window-floating-bar");
+}
 
 ReactDOM.createRoot(document.getElementById("root") as HTMLElement).render(
   <React.StrictMode>
@@ -23,6 +27,8 @@ ReactDOM.createRoot(document.getElementById("root") as HTMLElement).render(
       <PreviewWindow />
     ) : label === "overlay" ? (
       <OverlayWindow />
+    ) : label === "floating-bar" ? (
+      <FloatingBarWindow />
     ) : (
       <MainWindow />
     )}

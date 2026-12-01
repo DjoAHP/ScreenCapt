@@ -84,3 +84,10 @@ body {
   background: transparent;
   overflow: hidden;
 }
+
+/* Barre flottante : fond transparent (la pill porte son propre verre). */
+.window-floating-bar,
+.window-floating-bar body {
+  background: transparent;
+  overflow: hidden;
+}
