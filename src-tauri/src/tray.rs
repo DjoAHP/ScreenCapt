@@ -6,7 +6,7 @@
 use tauri::{
     menu::{Menu, MenuItem, PredefinedMenuItem},
     tray::TrayIconBuilder,
-    App, AppHandle, Manager,
+    App, AppHandle, Emitter, Manager,
 };
 
 /// Identifiants des entrées du menu (contrat interne stable).
@@ -50,7 +50,15 @@ pub fn init(app: &App) -> tauri::Result<()> {
 /// Répartit les clics du menu vers l'action correspondante.
 fn handle_menu(app: &AppHandle, id: &str) {
     match id {
-        ID_OPEN | ID_SETTINGS => focus_main(app),
+        ID_OPEN => focus_main(app),
+        // « Préférences » ouvre la fenêtre principale ET bascule l'onglet :
+        // `focus_main` l'affiche, puis l'événement fait naviguer le front.
+        ID_SETTINGS => {
+            focus_main(app);
+            if let Err(e) = app.emit_to("main", crate::events::SHOW_PREFERENCES, ()) {
+                eprintln!("Navigation vers les préférences impossible : {e}");
+            }
+        }
         ID_SCREEN => run_mode(app, crate::modes::SCREEN),
         ID_WINDOW => run_mode(app, crate::modes::WINDOW),
         ID_REGION => run_mode(app, crate::modes::REGION),
