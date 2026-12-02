@@ -7,6 +7,7 @@
 import { useEffect, useState } from "react";
 import { convertFileSrc } from "@tauri-apps/api/core";
 import { cancelPick, confirmRegion, type RegionInfo } from "../lib/tauri";
+import { fireAndForget } from "../lib/async";
 
 /** Rectangle en pixels logiques (CSS) de l'overlay. */
 interface Box {
@@ -36,7 +37,7 @@ export default function RegionPicker({ info }: { info: RegionInfo }) {
   // `Échap` annule.
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
-      if (e.key === "Escape") void cancelPick();
+      if (e.key === "Escape") fireAndForget(cancelPick());
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
@@ -64,7 +65,7 @@ export default function RegionPicker({ info }: { info: RegionInfo }) {
     // Trop petit (px physiques) : clic accidentel, on laisse l'overlay ouvert.
     if (b.width * info.scale < MIN_SIDE || b.height * info.scale < MIN_SIDE) return;
 
-    void confirmRegion({ x0: start.x, y0: start.y, x1: end.x, y1: end.y });
+    fireAndForget(confirmRegion({ x0: start.x, y0: start.y, x1: end.x, y1: end.y }));
   }
 
   const dims =
@@ -80,7 +81,7 @@ export default function RegionPicker({ info }: { info: RegionInfo }) {
       onMouseUp={onMouseUp}
       onContextMenu={(e) => {
         e.preventDefault();
-        void cancelPick();
+        fireAndForget(cancelPick());
       }}
     >
       <img

@@ -10,6 +10,7 @@ import {
   windowTarget,
   type WindowInfo,
 } from "../lib/tauri";
+import { fireAndForget } from "../lib/async";
 
 /** Fréquence d'interrogation (ms) : ~22 Hz, fluide et peu coûteux. */
 const POLL_MS = 45;
@@ -40,7 +41,7 @@ export default function WindowPicker() {
   // `Échap` annule.
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
-      if (e.key === "Escape") void cancelPick();
+      if (e.key === "Escape") fireAndForget(cancelPick());
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
@@ -50,11 +51,11 @@ export default function WindowPicker() {
     <div
       className="fixed inset-0 cursor-crosshair select-none"
       onClick={() => {
-        if (target) void confirmWindowPick();
+        if (target) fireAndForget(confirmWindowPick());
       }}
       onContextMenu={(e) => {
         e.preventDefault();
-        void cancelPick();
+        fireAndForget(cancelPick());
       }}
     >
       {target ? (

@@ -108,6 +108,19 @@ body {
   }
 }
 
+/*
+ * Anneau de focus au **clavier uniquement** (`:focus-visible` ne s'affiche pas
+ * au clic souris). On remplace l'anneau par défaut du navigateur par la couleur
+ * d'accent, plus lisible sur les surfaces sombres. `outline-offset` détache
+ * l'anneau de la bordure de l'élément.
+ */
+@layer base {
+  :focus-visible {
+    outline: 2px solid var(--color-accent);
+    outline-offset: 2px;
+  }
+}
+
 /* Fenêtre d'aperçu : fond transparent (l'ombre est portée par la carte). */
 .window-preview,
 .window-preview body {
