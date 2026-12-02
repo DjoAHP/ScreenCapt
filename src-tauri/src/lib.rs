@@ -7,6 +7,7 @@
 mod capture;
 mod clipboard;
 mod commands;
+mod editor;
 
 #[allow(dead_code)] // Variantes prévues pour les jalons suivants.
 mod error;
@@ -84,17 +85,24 @@ pub fn run() {
 
             Ok(())
         })
-        // Fermer la fenêtre principale la **cache** au lieu de la détruire.
-        // L'application vit dans la zone de notification : détruire la fenêtre
+        // Fermer `main` ou `editor` la **cache** au lieu de la détruire.
+        //
+        // `main` : l'application vit dans la zone de notification ; la détruire
         // la rendait irrécupérable (`get_webview_window("main")` renvoyait
         // `None`) et les entrées « Ouvrir ScreenCapt » / « Préférences » du menu
-        // ne faisaient plus rien. Intercepter `CloseRequested` conserve la
-        // fenêtre, que le tray peut alors remontrer. « Quitter » n'est pas
-        // concerné : `app.exit(0)` passe par `request_exit`, pas par cet
-        // événement.
+        // ne faisaient plus rien. La cacher permet au tray de la remontrer.
+        //
+        // `editor` : comme l'`overlay`/`preview`, c'est une fenêtre PRÉCHARGÉE
+        // dont l'écouteur `editor-opened` n'est branché qu'au montage. La
+        // détruire en la fermant la rendait impossible à rouvrir
+        // (`get_webview_window("editor")` → `None`). La cacher la conserve
+        // prête. C'est la seule autre fenêtre à `decorations: true`.
+        //
+        // « Quitter » n'est pas concerné : `app.exit(0)` passe par
+        // `request_exit`, pas par cet événement.
         .on_window_event(|window, event| {
             if let tauri::WindowEvent::CloseRequested { api, .. } = event
-                && window.label() == "main"
+                && matches!(window.label(), "main" | "editor")
             {
                 api.prevent_close();
                 let _ = window.hide();
@@ -120,6 +128,10 @@ pub fn run() {
             commands::confirm_region,
             commands::get_settings,
             commands::set_settings,
+            commands::open_editor,
+            commands::hide_editor,
+            commands::copy_edited_image,
+            commands::save_edited_image,
         ])
         .run(tauri::generate_context!())
         .expect("erreur au lancement de ScreenCapt");

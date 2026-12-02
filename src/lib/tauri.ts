@@ -174,3 +174,23 @@ export function hideFloatingBar(): Promise<void> {
 export function floatingBarRun(mode: FloatingBarMode): Promise<void> {
   return invoke<void>("floating_bar_run", { mode });
 }
+
+/** Ouvre l'éditeur d'annotation sur l'image `path`. */
+export function openEditor(path: string): Promise<void> {
+  return invoke<void>("open_editor", { path });
+}
+
+/** Masque l'éditeur d'annotation. */
+export function hideEditor(): Promise<void> {
+  return invoke<void>("hide_editor");
+}
+
+/** Copie l'image annotée (PNG aplati) dans le presse-papier. */
+export function copyEditedImage(png: Uint8Array): Promise<void> {
+  return invoke<void>("copy_edited_image", png);
+}
+
+/** Enregistre l'image annotée (PNG aplati) ; renvoie le chemin final. */
+export function saveEditedImage(png: Uint8Array): Promise<string> {
+  return invoke<string>("save_edited_image", png);
+}

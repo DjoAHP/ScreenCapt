@@ -64,6 +64,20 @@
         "focus": false,
         "visible": false,
         "center": false
+      },
+      {
+        "label": "editor",
+        "title": "Éditeur",
+        "width": 1000,
+        "height": 700,
+        "minWidth": 720,
+        "minHeight": 520,
+        "resizable": true,
+        "decorations": true,
+        "theme": "Dark",
+        "visible": false,
+        "focus": false,
+        "center": true
       }
     ],
     "security": {
