@@ -3,7 +3,7 @@
 </p>
 
 <p align="center">
-  <img src="https://img.shields.io/github/package-json/v/DjoAHP/ScreenCapt?label=version&color=53B7AB" alt="Version" />
+  <img src="https://img.shields.io/github/package-json/v/DjoAHP/ScreenCapt?label=version&color=688ED6" alt="Version" />
 </p>
 
 # ScreenCapt
