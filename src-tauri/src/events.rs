@@ -21,3 +21,7 @@ pub const SETTINGS_CHANGED: &str = "settings-changed";
 
 /// L'éditeur vient d'être ouvert : le front doit (re)charger l'image `path`.
 pub const EDITOR_OPENED: &str = "editor-opened";
+
+/// Le menu de la barre système demande l'ouverture directe de l'onglet
+/// « Préférences » de la fenêtre principale.
+pub const SHOW_PREFERENCES: &str = "show-preferences";
