@@ -16,18 +16,13 @@ const STORE_FILE: &str = "settings.json";
 const SETTINGS_KEY: &str = "settings";
 
 /// Format de fichier d'export par défaut.
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Default, Serialize, Deserialize)]
 #[serde(rename_all = "lowercase")]
 pub enum ExportFormat {
+    #[default]
     Png,
     Jpeg,
     Webp,
-}
-
-impl Default for ExportFormat {
-    fn default() -> Self {
-        Self::Png
-    }
 }
 
 /// Raccourcis globaux, un par mode de capture.
