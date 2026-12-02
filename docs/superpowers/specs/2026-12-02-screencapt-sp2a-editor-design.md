@@ -4,6 +4,17 @@
 > Dépend de : jalons D (aperçu), E1 (enregistrement), B1 (réglages).
 > Dernière mise à jour : 2026-12-02.
 
+> **Écarts constatés en test (2026-12-02).** L'implémentation livrée diffère de la
+> conception sur trois points, ajustés/corrigés en cours de route :
+> 1. **Outil Texte retiré** (non fonctionnel et sans besoin réel) : la v1 se
+>    limite à Flèche, Rectangle et Ellipse.
+> 2. **Canvas « souillé »** — l'image servie par le protocole `asset` (origine
+>    distincte de la page) rendait `toBlob` impossible (`SecurityError`) ;
+>    corrigé par `img.crossOrigin = "anonymous"`.
+> 3. **Fenêtre `editor`** — ajoutée aux capabilities (sinon l'IPC `listen` est
+>    refusé) et **cachée** à la fermeture au lieu d'être détruite (sinon elle
+>    n'était plus rouvrable).
+
 ---
 
 ## 1. Objectif

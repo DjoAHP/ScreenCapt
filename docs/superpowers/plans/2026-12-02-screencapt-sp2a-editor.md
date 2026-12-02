@@ -10,6 +10,12 @@
 
 **Spec de référence :** `docs/superpowers/specs/2026-12-02-screencapt-sp2a-editor-design.md`.
 
+> **Note (2026-12-02) — plan exécuté (Tasks 1-8 réalisées).** Écarts par rapport
+> à ce plan (cf. note en tête de la spec) : **l'outil Texte a été retiré**,
+> correctif `img.crossOrigin = "anonymous"` pour rendre le canvas exportable, et
+> la fenêtre `editor` ajoutée aux capabilities puis **cachée** à la fermeture.
+> Les passages de ce plan concernant l'outil Texte sont donc **historiques**.
+
 ---
 
 ## Note sur les tests
