@@ -84,6 +84,30 @@ body {
   -webkit-font-smoothing: antialiased;
 }
 
+/*
+ * Curseur « main » sur les éléments cliquables.
+ *
+ * Le preflight de Tailwind v4 n'applique PAS `cursor: pointer` aux boutons
+ * (il ne corrige que les boutons +/- de Safari). On le pose donc une fois ici,
+ * dans la couche `base`, au lieu de répéter `cursor-pointer` sur chaque bouton
+ * du projet.
+ *
+ * Les utilitaires gardent la main : `cursor-crosshair` (sélecteurs de zone et
+ * de fenêtre) et `cursor-not-allowed` (boutons désactivés) sont déclarés dans
+ * la couche `utilities`, prioritaire sur `base`.
+ * `:not(:disabled)` laisse les boutons inactifs sur le curseur par défaut.
+ */
+@layer base {
+  button:not(:disabled),
+  [role="button"]:not([aria-disabled="true"]),
+  summary,
+  label[for],
+  select:not(:disabled),
+  a[href] {
+    cursor: pointer;
+  }
+}
+
 /* Fenêtre d'aperçu : fond transparent (l'ombre est portée par la carte). */
 .window-preview,
 .window-preview body {
