@@ -4,6 +4,7 @@
 //! vit dans des modules dédiés (voir `docs/.../phase3-1-architecture.md`) afin
 //! de rester testable indépendamment de la WebView.
 
+mod autostart;
 mod capture;
 mod clipboard;
 mod commands;
@@ -51,6 +52,13 @@ pub fn run() {
         .plugin(tauri_plugin_store::Builder::default().build())
         .plugin(tauri_plugin_global_shortcut::Builder::new().build())
         .plugin(tauri_plugin_opener::init())
+        // Démarrage automatique : l'argument `--autostart` est accolé à
+        // l'exécutable inscrit au démarrage, pour distinguer ce lancement.
+        .plugin(
+            tauri_plugin_autostart::Builder::new()
+                .arg(crate::autostart::ARG)
+                .build(),
+        )
         .setup(|app| {
             // Les fenêtres déclarées dans `tauri.conf.json` existent déjà ici.
             if let Some(window) = app.get_webview_window("main") {
@@ -66,6 +74,14 @@ pub fn run() {
                 // La fenêtre principale ne doit jamais apparaître dans une
                 // capture d'écran de l'application (WDA_EXCLUDEFROMCAPTURE).
                 let _ = window.set_content_protected(true);
+
+                // Lancement manuel → afficher la fenêtre. Lancement automatique
+                // (argument `--autostart` posé par Windows) → rester caché dans
+                // la zone de notification, sans flash visuel.
+                if !crate::autostart::launched_at_startup() {
+                    window.show()?;
+                    window.set_focus()?;
+                }
             }
 
             // Icône de la barre système + menu (jalon B2).
@@ -79,6 +95,10 @@ pub fn run() {
             let _ = app
                 .asset_protocol_scope()
                 .allow_directory(&settings.save_dir, true);
+
+            // Auto-réparation : ré-aligne le registre sur l'état voulu à chaque
+            // démarrage. Un échec (droits, etc.) ne bloque jamais le lancement.
+            let _ = crate::autostart::apply(app.handle(), settings.autostart);
 
             // Raccourcis globaux (jalon D4).
             crate::hotkeys::init(app)?;
