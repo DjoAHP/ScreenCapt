@@ -51,14 +51,6 @@ impl From<image::ImageError> for AppError {
     }
 }
 
-// Conversion automatique : permet d'utiliser `?` sur les opérations SQLite
-// (module `storage::db`, jalon H).
-impl From<rusqlite::Error> for AppError {
-    fn from(e: rusqlite::Error) -> Self {
-        AppError::Message(format!("Base de données : {e}"))
-    }
-}
-
 // Sérialisation vers le frontend : on expose un objet `{ kind, message }`.
 impl serde::Serialize for AppError {
     fn serialize<S>(&self, serializer: S) -> Result<S::Ok, S::Error>

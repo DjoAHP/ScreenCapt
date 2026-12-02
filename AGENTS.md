@@ -14,7 +14,8 @@ une expérience utilisateur plus moderne, fluide et agréable.
   **sans la transformer en usine à gaz**.
 
 ### Trois espaces d'interface envisagés
-1. **Fenêtre principale** — accès aux fonctionnalités, paramètres, bibliothèque.
+1. **Fenêtre principale** — accès aux fonctionnalités et aux paramètres
+   (Accueil, Préférences).
 2. **Interface flottante** — accès rapide aux modes de capture (déclenchable par
    raccourci clavier global).
 3. **Éditeur intégré** — annotation/modification immédiate après capture.
@@ -96,5 +97,8 @@ SceenCapt_app/
   1. **SP1 — Socle** : capture (écran / zone / fenêtre), raccourcis globaux,
      tray, copier/enregistrer, démarrage auto.
   2. **SP2 — Éditeur** : annotation complète.
-  3. **SP3 — Bibliothèque** : historique, recherche, favoris, formats.
-  4. **SP4 — Avancé** : capture défilante, OCR, épinglage, vidéo (optionnel).
+  3. **SP3 — Avancé** : capture défilante, OCR, épinglage, vidéo (optionnel).
+
+> La **bibliothèque** (historique indexé en SQLite) a été **retirée** le
+> 2026-12-02 : les « captures récentes » de l'Accueil (lecture directe du
+> dossier d'enregistrement) suffisent.

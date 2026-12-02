@@ -27,7 +27,7 @@ src-tauri/src/
 ├── export.rs          # encodage PNG/JPEG/WebP (crate image)
 ├── storage/
 │   ├── mod.rs         # Library (API haut niveau)
-│   ├── db.rs          # SQLite : schéma + requêtes
+│   ├── db.rs          # SQLite : schéma + requêtes (retiré le 2026-12-02)
 │   └── paths.rs       # %APPDATA%, dossier de captures
 └── settings.rs        # réglages via tauri-plugin-store
 ```
@@ -104,6 +104,10 @@ Toutes ces fenêtres sont **exclues des captures** via
 
 ## D. Schéma SQLite (v1)
 
+> **Retiré le 2026-12-02.** La bibliothèque indexée (SQLite/`rusqlite`) a été
+> supprimée : décision de ne pas la livrer. L'Accueil lit uniquement le dossier
+> d'enregistrement. Cette section est conservée comme référence historique.
+
 ```sql
 CREATE TABLE captures (
   id          INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -150,7 +154,7 @@ src/
 │   ├── capture/              # overlay de sélection, sélection gelée
 │   ├── preview/              # aperçu flottant + actions
 │   ├── editor/               # éditeur d'annotation
-│   ├── library/              # historique, recherche
+│   ├── library/              # historique, recherche (retiré le 2026-12-02)
 │   └── settings/             # préférences
 ├── components/ui/            # design system (Button, Card, …)
 ├── lib/tauri.ts              # wrappers invoke / events
@@ -166,7 +170,7 @@ src/
 - Trait `Capturer` (substitution d'implémentation).
 - 4 fenêtres Tauri distinctes.
 - Transfert d'images par chemin de fichier.
-- SQLite pour la bibliothèque ; réglages hors base.
+- SQLite pour la bibliothèque (retiré le 2026-12-02) ; réglages hors base.
 
 **À affiner en 3.2 / 3.3**
 - Design system (couleurs, typographie, composants).

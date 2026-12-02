@@ -1,5 +1,10 @@
 # ScreenCapt — SP1 · Jalon H — Bibliothèque (base SQLite) — Spécification
 
+> ⚠️ **Fonctionnalité retirée le 2026-12-02.** Le jalon H a été **implémenté puis
+> supprimé** : décision de ne pas livrer la bibliothèque indexée. Le code
+> (`storage/db.rs`, dépendance `rusqlite`, commande `list_captures`) n'existe
+> plus. Ce document est conservé comme référence historique.
+
 > Statut : **conception validée** (à implémenter après plan détaillé et accord).
 > Dépend de : jalons C/D (capture + enregistrement), E (dossier d'enregistrement,
 > Accueil), F/G (captures fenêtre/zone — mêmes points d'enregistrement).

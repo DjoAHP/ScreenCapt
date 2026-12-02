@@ -20,19 +20,6 @@ pub fn timestamp() -> String {
     )
 }
 
-/// Horodatage ISO 8601 **local** : `AAAA-MM-JJTHH:MM:SS`.
-///
-/// Écrit dans la colonne `created_at` de la base (jalon H). Comme
-/// `timestamp()`, on lit l'heure via `GetLocalTime` : aucune dépendance
-/// supplémentaire, et le tri lexicographique reste chronologique.
-pub fn iso_timestamp() -> String {
-    let t = unsafe { windows::Win32::System::SystemInformation::GetLocalTime() };
-    format!(
-        "{:04}-{:02}-{:02}T{:02}:{:02}:{:02}",
-        t.wYear, t.wMonth, t.wDay, t.wHour, t.wMinute, t.wSecond
-    )
-}
-
 /// Nom de fichier complet : `ScreenCapt-<horodatage>.<extension>`.
 pub fn file_name(timestamp: &str, extension: &str) -> String {
     format!("ScreenCapt-{timestamp}.{extension}")
@@ -60,24 +47,6 @@ mod tests {
             ts.chars()
                 .enumerate()
                 .all(|(i, c)| i == 8 || c.is_ascii_digit()),
-            "horodatage inattendu : {ts}"
-        );
-    }
-
-    #[test]
-    fn iso_timestamp_has_the_expected_shape() {
-        let ts = iso_timestamp();
-        // 19 caractères : AAAA-MM-JJTHH:MM:SS.
-        assert_eq!(ts.len(), 19);
-        assert_eq!(&ts[4..5], "-");
-        assert_eq!(&ts[7..8], "-");
-        assert_eq!(&ts[10..11], "T");
-        assert_eq!(&ts[13..14], ":");
-        assert_eq!(&ts[16..17], ":");
-        assert!(
-            ts.chars()
-                .enumerate()
-                .all(|(i, c)| matches!(i, 4 | 7 | 10 | 13 | 16) || c.is_ascii_digit()),
             "horodatage inattendu : {ts}"
         );
     }
