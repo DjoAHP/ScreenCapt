@@ -265,3 +265,50 @@ pub fn confirm_region(
 ) -> AppResult<()> {
     crate::overlay::confirm_region(&app, corners)
 }
+
+/// Ouvre l'éditeur d'annotation sur l'image `path` (SP2a).
+#[tauri::command]
+pub fn open_editor(app: tauri::AppHandle, path: String) -> AppResult<()> {
+    crate::editor::open(&app, &path)
+}
+
+/// Masque l'éditeur d'annotation.
+#[tauri::command]
+pub fn hide_editor(app: tauri::AppHandle) -> AppResult<()> {
+    crate::editor::hide(&app)
+}
+
+/// Copie l'image annotée (PNG aplati, **corps binaire**) dans le presse-papier.
+///
+/// Le front appelle `invoke("copy_edited_image", pngBytes)` : le corps de la
+/// requête est brut (`InvokeBody::Raw`), pas un objet JSON.
+#[tauri::command]
+pub fn copy_edited_image(request: tauri::ipc::Request) -> AppResult<()> {
+    let tauri::ipc::InvokeBody::Raw(png) = request.body() else {
+        return Err(AppError::Message("Corps de requête binaire attendu.".into()));
+    };
+    let image = crate::editor::decode_png_to_capture(png)?;
+    crate::clipboard::copy_image(&image)
+}
+
+/// Enregistre l'image annotée (PNG aplati, **corps binaire**) au format des
+/// réglages ; renvoie le chemin final.
+#[tauri::command]
+pub fn save_edited_image(app: tauri::AppHandle, request: tauri::ipc::Request) -> AppResult<String> {
+    let tauri::ipc::InvokeBody::Raw(png) = request.body() else {
+        return Err(AppError::Message("Corps de requête binaire attendu.".into()));
+    };
+    let image = crate::editor::decode_png(png)?;
+
+    let settings = crate::settings::load(&app)?;
+    let dir = std::path::PathBuf::from(&settings.save_dir);
+    std::fs::create_dir_all(&dir)?;
+
+    let name = crate::storage::naming::file_name(
+        &crate::storage::naming::timestamp(),
+        crate::storage::extension(settings.format),
+    );
+    let dest = dir.join(name);
+    crate::storage::encode(&image, &dest, settings.format)?;
+    Ok(dest.to_string_lossy().into_owned())
+}

@@ -121,6 +121,10 @@ pub fn run() {
             commands::confirm_region,
             commands::get_settings,
             commands::set_settings,
+            commands::open_editor,
+            commands::hide_editor,
+            commands::copy_edited_image,
+            commands::save_edited_image,
         ])
         .run(tauri::generate_context!())
         .expect("erreur au lancement de ScreenCapt");
