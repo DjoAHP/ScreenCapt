@@ -207,9 +207,10 @@ droit pour annuler.
 |---|---|
 | Capture écran / fenêtre / zone | Capture différée (SP1.5) |
 | Copie auto, aperçu, enregistrement | Éditeur complet (SP2) |
-| Raccourcis, tray, réglages | Bibliothèque complète (SP3) |
-| Bibliothèque : insertion + liste | Épinglage, défilante, pipette (SP4) |
-| | Flou/pixellisation (SP2.5) |
+| Raccourcis, tray, réglages | |
+
+> **Sous-projets retirés le 2026-12-02 (YAGNI)** : Bibliothèque (SP3),
+> Flou/pixellisation (SP2.5), Épinglage / capture défilante / pipette (SP4).
 
 ---
 

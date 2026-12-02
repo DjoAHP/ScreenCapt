@@ -1,5 +1,11 @@
 # Release GitHub v0.1.0 de ScreenCapt — Plan d'implémentation
 
+> 📌 **Note historique (2026-12-02).** Ce plan a été rédigé pour une première
+> release `v0.1.0`. La **publication réelle** a eu lieu en **`v0.2.0`**
+> (la version de `package.json`/`Cargo.toml` ayant été portée à `0.2.0` en
+> raison des correctifs déjà mergés dans `main`). Le déroulé ci-dessous reste
+> exact ; seuls les numéros de version diffèrent.
+
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
 **Goal:** Publier la première release GitHub `v0.1.0` de ScreenCapt avec un texte de présentation, le portable `.exe`, le `.msi` et les archives sources automatiques.
