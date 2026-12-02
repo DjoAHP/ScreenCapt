@@ -67,8 +67,13 @@ fn run_mode(app: &AppHandle, mode: &str) {
 }
 
 /// Ramène la fenêtre principale au premier plan.
+///
+/// La fenêtre peut être **cachée** (fermeture par la croix interceptée dans
+/// `lib.rs`) ou **réduite**. `unminimize` puis `show` la rendent visible ;
+/// `set_focus` la met au premier plan.
 fn focus_main(app: &AppHandle) {
     if let Some(window) = app.get_webview_window("main") {
+        let _ = window.unminimize();
         let _ = window.show();
         let _ = window.set_focus();
     }

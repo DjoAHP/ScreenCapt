@@ -84,6 +84,22 @@ pub fn run() {
 
             Ok(())
         })
+        // Fermer la fenêtre principale la **cache** au lieu de la détruire.
+        // L'application vit dans la zone de notification : détruire la fenêtre
+        // la rendait irrécupérable (`get_webview_window("main")` renvoyait
+        // `None`) et les entrées « Ouvrir ScreenCapt » / « Préférences » du menu
+        // ne faisaient plus rien. Intercepter `CloseRequested` conserve la
+        // fenêtre, que le tray peut alors remontrer. « Quitter » n'est pas
+        // concerné : `app.exit(0)` passe par `request_exit`, pas par cet
+        // événement.
+        .on_window_event(|window, event| {
+            if let tauri::WindowEvent::CloseRequested { api, .. } = event {
+                if window.label() == "main" {
+                    api.prevent_close();
+                    let _ = window.hide();
+                }
+            }
+        })
         .invoke_handler(tauri::generate_handler![
             commands::ping,
             commands::list_monitors,
