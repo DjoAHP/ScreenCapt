@@ -3,7 +3,7 @@
 // est mis à l'échelle.
 
 /** Outils disponibles en SP2a (SP2b ajoutera Stylo/Recadrage). */
-export type ToolId = "arrow" | "rect" | "ellipse" | "text";
+export type ToolId = "arrow" | "rect" | "ellipse";
 
 interface Base {
   color: string;
@@ -32,15 +32,7 @@ export interface EllipseShape extends Base {
   w: number;
   h: number;
 }
-export interface TextShape extends Base {
-  type: "text";
-  x: number;
-  y: number;
-  text: string;
-  size: number;
-}
-
-export type Shape = ArrowShape | RectShape | EllipseShape | TextShape;
+export type Shape = ArrowShape | RectShape | EllipseShape;
 
 export interface Point {
   x: number;
@@ -52,11 +44,6 @@ export const COLORS = ["#22C3E6", "#F87171", "#FBBF24", "#E7EAF3", "#34D399"] as
 
 /** Épaisseurs proposées. */
 export const WIDTHS = [2, 4, 6] as const;
-
-/** Taille du texte dérivée de l'épaisseur (évite un réglage séparé en SP2a). */
-export function textSize(width: number): number {
-  return 14 + (width - 2) * 4;
-}
 
 /** Boîte normalisée à partir de deux coins (gère un glisser « à l'envers »). */
 export function normalizeRect(a: Point, b: Point): { x: number; y: number; w: number; h: number } {
@@ -87,7 +74,5 @@ export function isDegenerate(s: Shape): boolean {
     case "rect":
     case "ellipse":
       return s.w < 3 || s.h < 3;
-    case "text":
-      return s.text.trim().length === 0;
   }
 }

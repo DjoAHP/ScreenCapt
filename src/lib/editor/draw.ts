@@ -36,11 +36,6 @@ export function drawShape(ctx: CanvasRenderingContext2D, s: Shape): void {
       ctx.ellipse(s.x + s.w / 2, s.y + s.h / 2, s.w / 2, s.h / 2, 0, 0, Math.PI * 2);
       ctx.stroke();
       break;
-    case "text":
-      ctx.font = `600 ${s.size}px system-ui, sans-serif`;
-      ctx.textBaseline = "top";
-      ctx.fillText(s.text, s.x, s.y);
-      break;
     case "arrow":
       ctx.beginPath();
       ctx.moveTo(s.x1, s.y1);
