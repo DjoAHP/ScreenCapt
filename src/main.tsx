@@ -1,6 +1,7 @@
 import React from "react";
 import ReactDOM from "react-dom/client";
 import { getCurrentWindow } from "@tauri-apps/api/window";
+import EditorWindow from "./windows/EditorWindow";
 import FloatingBarWindow from "./windows/FloatingBarWindow";
 import MainWindow from "./windows/MainWindow";
 import OverlayWindow from "./windows/OverlayWindow";
@@ -29,6 +30,8 @@ ReactDOM.createRoot(document.getElementById("root") as HTMLElement).render(
       <OverlayWindow />
     ) : label === "floating-bar" ? (
       <FloatingBarWindow />
+    ) : label === "editor" ? (
+      <EditorWindow />
     ) : (
       <MainWindow />
     )}

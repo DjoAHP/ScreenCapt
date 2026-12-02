@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { convertFileSrc } from "@tauri-apps/api/core";
 import { listen } from "@tauri-apps/api/event";
-import { hidePreview, saveCapture, type CaptureResult } from "../lib/tauri";
+import { hidePreview, openEditor, saveCapture, type CaptureResult } from "../lib/tauri";
 import { fireAndForget } from "../lib/async";
 
 /** Délai d'auto-fermeture (ms) : cf. spec Phase 3.3 §4. */
@@ -70,6 +70,12 @@ function PreviewWindow() {
     }
   }, [capture, armAutoHide]);
 
+  // Ouvre l'éditeur d'annotation. `open_editor` masque lui-même l'aperçu.
+  const onAnnotate = useCallback(() => {
+    if (!capture) return;
+    fireAndForget(openEditor(capture.path));
+  }, [capture]);
+
   if (!capture) return null;
 
   return (
@@ -114,9 +120,8 @@ function PreviewWindow() {
         </button>
         <button
           type="button"
-          disabled
-          title="Bientôt — éditeur d'annotation (SP2)"
-          className="cursor-not-allowed rounded-[10px] border border-white/15 bg-white/5 px-3 py-1.5 text-[12px] font-semibold text-muted opacity-50"
+          onClick={onAnnotate}
+          className="rounded-[10px] border border-white/15 bg-white/5 px-3 py-1.5 text-[12px] font-semibold text-ink transition hover:bg-white/10 active:scale-[0.98]"
         >
           Annoter
         </button>
