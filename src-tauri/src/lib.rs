@@ -7,6 +7,7 @@
 mod capture;
 mod clipboard;
 mod commands;
+mod editor;
 
 #[allow(dead_code)] // Variantes prévues pour les jalons suivants.
 mod error;

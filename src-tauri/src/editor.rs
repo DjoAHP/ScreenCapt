@@ -6,9 +6,11 @@
 //!   `DynamicImage` (helpers purs, testables sans WebView).
 
 use image::DynamicImage;
+use tauri::{AppHandle, Emitter, Manager};
 
 use crate::capture::CaptureImage;
 use crate::error::{AppError, AppResult};
+use crate::events::EDITOR_OPENED;
 
 /// Convertit des pixels **RGBA** en `CaptureImage` (pixels **BGRA**), format
 /// attendu par le presse-papier (`clipboard::copy_image` écrit les octets tels
@@ -38,6 +40,47 @@ pub fn decode_png_to_capture(png: &[u8]) -> AppResult<CaptureImage> {
 /// Décode un PNG en mémoire → `DynamicImage` (pour l'enregistrement).
 pub fn decode_png(png: &[u8]) -> AppResult<DynamicImage> {
     image::load_from_memory(png).map_err(|e| AppError::Message(format!("PNG illisible : {e}")))
+}
+
+/// Label de la fenêtre Tauri (doit correspondre à `tauri.conf.json`).
+pub const LABEL: &str = "editor";
+
+/// Ouvre l'éditeur sur l'image `path`.
+///
+/// Précondition : la fenêtre `editor` est déclarée dans `tauri.conf.json` et
+/// donc créée (cachée) au démarrage → son écouteur `editor-opened` est déjà
+/// branché quand l'événement est émis.
+pub fn open(app: &AppHandle, path: &str) -> AppResult<()> {
+    // L'aperçu laisse la place à l'éditeur.
+    if let Some(preview) = app.get_webview_window("preview") {
+        let _ = preview.hide();
+    }
+
+    let window = app
+        .get_webview_window(LABEL)
+        .ok_or_else(|| AppError::Message(format!("Fenêtre « {LABEL} » introuvable.")))?;
+
+    // Prévenir le front (l'image est prête) AVANT d'afficher.
+    app.emit_to(LABEL, EDITOR_OPENED, path.to_string())
+        .map_err(|e| AppError::Message(format!("emit {LABEL} : {e}")))?;
+
+    window
+        .show()
+        .map_err(|e| AppError::Message(format!("show {LABEL} : {e}")))?;
+    window
+        .set_focus()
+        .map_err(|e| AppError::Message(format!("set_focus {LABEL} : {e}")))?;
+    Ok(())
+}
+
+/// Masque l'éditeur.
+pub fn hide(app: &AppHandle) -> AppResult<()> {
+    if let Some(window) = app.get_webview_window(LABEL) {
+        window
+            .hide()
+            .map_err(|e| AppError::Message(format!("hide {LABEL} : {e}")))?;
+    }
+    Ok(())
 }
 
 #[cfg(test)]

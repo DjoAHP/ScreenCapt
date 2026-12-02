@@ -18,3 +18,6 @@ pub const OVERLAY_OPENED: &str = "overlay-opened";
 
 /// Les réglages ont été modifiés (`Settings`).
 pub const SETTINGS_CHANGED: &str = "settings-changed";
+
+/// L'éditeur vient d'être ouvert : le front doit (re)charger l'image `path`.
+pub const EDITOR_OPENED: &str = "editor-opened";
