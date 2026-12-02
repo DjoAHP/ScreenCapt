@@ -1,3 +1,11 @@
+<p align="center">
+  <img src="assets/banner.webp" alt="ScreenCapt-banner"/>
+</p>
+
+<p align="center">
+  <img src="https://img.shields.io/github/package-json/v/DjoAHP/ScreenCapt?label=version&color=53B7AB" alt="Version" />
+</p>
+
 # ScreenCapt
 
 Logiciel personnel de capture d'écran pour **Windows**, moderne et fluide :
