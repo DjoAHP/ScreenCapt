@@ -84,7 +84,9 @@ SceenCapt_app/
 │   ├── src/
 │   └── Cargo.toml
 ├── docs/
-│   └── superpowers/specs/  # Documents de conception (specs)
+│   └── superpowers/        # Documents de conception (specs) et plans
+│       ├── specs/
+│       └── plans/
 ├── AGENTS.md
 └── package.json
 ```
@@ -93,10 +95,13 @@ SceenCapt_app/
 
 - `.superpowers/` contient les mockups du brainstorming → à ajouter au
   `.gitignore` (non versionné).
-- Sous-projets identifiés (chacun a son propre cycle spec → plan → code) :
+- Sous-projets et **état** (chacun a son propre cycle spec → plan → code) :
   1. **SP1 — Socle** : capture (écran / zone / fenêtre), raccourcis globaux,
-     tray, copier/enregistrer, démarrage auto.
-  2. **SP2 — Éditeur** : annotation complète.
+     tray, copier/enregistrer, démarrage auto. — ✅ **livré**.
+  2. **SP2 — Éditeur** : annotation complète (SP2a), puis **SP2b** — stylo libre,
+     recadrage, zoom/déplacement. — ✅ **livré** (SP2b fusionné le 2026-12-02,
+     PR #24).
+  3. **SP1.5 — Capture différée** : à faire (seule fonctionnalité restante).
 
 > La **bibliothèque** (historique indexé en SQLite) a été **retirée** le
 > 2026-12-02 : les « captures récentes » de l'Accueil (lecture directe du
@@ -105,4 +110,9 @@ SceenCapt_app/
 > Les sous-projets **SP2.5 — Flou / pixellisation** et **SP3 — Avancé**
 > (capture défilante, OCR, épinglage, pipette, vidéo) ont également été
 > **retirés** le 2026-12-02 : sans valeur réelle pour un usage personnel
-> (YAGNI). La roadmap se limite donc à **SP2 — Éditeur**.
+> (YAGNI). La roadmap restante se limite donc à **SP1.5 — Capture différée**.
+>
+> **Différés volontaires** (facultatifs, non planifiés) dans l'éditeur :
+> zoom/pan au bouton du milieu, recalcul « Ajuster » au redimensionnement
+> (`ResizeObserver`), correction du léger décalage (~1 px) lié à la bordure du
+> canvas (préexistant SP2a).
