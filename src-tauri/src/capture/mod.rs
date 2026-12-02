@@ -47,7 +47,7 @@ impl CaptureImage {
     /// n'a pas de transparence, GDI laisse l'octet alpha à 0.
     pub fn to_rgba(&self) -> Vec<u8> {
         let mut out = Vec::with_capacity(self.pixels.len());
-        for px in self.pixels.chunks_exact(4) {
+        for px in self.pixels.as_chunks::<4>().0 {
             out.push(px[2]); // Rouge (3e octet BGRA)
             out.push(px[1]); // Vert
             out.push(px[0]); // Bleu (1er octet BGRA)

@@ -47,10 +47,10 @@ pub fn apply(app: &AppHandle, mode: &'static str, accelerator: &str) {
     }
 
     let manager = app.global_shortcut();
-    if let Some(old) = map.remove(mode) {
-        if let Err(e) = manager.unregister(old.as_str()) {
-            eprintln!("Ancien raccourci « {old} » non retiré : {e}");
-        }
+    if let Some(old) = map.remove(mode)
+        && let Err(e) = manager.unregister(old.as_str())
+    {
+        eprintln!("Ancien raccourci « {old} » non retiré : {e}");
     }
 
     // Closure **inline** : c'est ce qui permet à Rust d'inférer le type de

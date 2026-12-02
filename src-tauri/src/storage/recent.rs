@@ -47,7 +47,7 @@ pub fn list(dir: &Path, limit: usize) -> AppResult<Vec<CaptureFile>> {
         .filter_map(|entry| describe(&entry.path()))
         .collect();
 
-    files.sort_by(|a, b| b.modified_ms.cmp(&a.modified_ms));
+    files.sort_by_key(|a| std::cmp::Reverse(a.modified_ms));
     files.truncate(limit);
     Ok(files)
 }

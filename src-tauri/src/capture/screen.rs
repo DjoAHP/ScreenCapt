@@ -54,14 +54,16 @@ impl Capturer for GdiCapturer {
 
         // --- 3. Bitmap DIB 32 bits, top-down (biHeight négatif) → les lignes
         //     sont stockées de haut en bas, exactement comme on les affichera.
-        let mut info = BITMAPINFO::default();
-        info.bmiHeader = BITMAPINFOHEADER {
-            biSize: std::mem::size_of::<BITMAPINFOHEADER>() as u32,
-            biWidth: region.width,
-            biHeight: -region.height, // négatif = top-down
-            biPlanes: 1,
-            biBitCount: 32,
-            biCompression: BI_RGB.0,
+        let info = BITMAPINFO {
+            bmiHeader: BITMAPINFOHEADER {
+                biSize: std::mem::size_of::<BITMAPINFOHEADER>() as u32,
+                biWidth: region.width,
+                biHeight: -region.height, // négatif = top-down
+                biPlanes: 1,
+                biBitCount: 32,
+                biCompression: BI_RGB.0,
+                ..Default::default()
+            },
             ..Default::default()
         };
 
