@@ -19,6 +19,29 @@ function drawArrowHead(ctx: CanvasRenderingContext2D, s: Extract<Shape, { type: 
   ctx.fill();
 }
 
+/** Tracé main levée : courbes quadratiques passant par les milieux de segments. */
+function drawPolyline(ctx: CanvasRenderingContext2D, s: Extract<Shape, { type: "polyline" }>): void {
+  const p = s.points;
+  if (p.length === 0) return;
+  if (p.length === 1) {
+    // Point isolé : petit disque plein.
+    ctx.beginPath();
+    ctx.arc(p[0].x, p[0].y, s.width / 2, 0, Math.PI * 2);
+    ctx.fill();
+    return;
+  }
+  ctx.beginPath();
+  ctx.moveTo(p[0].x, p[0].y);
+  for (let i = 1; i < p.length - 1; i++) {
+    const mx = (p[i].x + p[i + 1].x) / 2;
+    const my = (p[i].y + p[i + 1].y) / 2;
+    ctx.quadraticCurveTo(p[i].x, p[i].y, mx, my);
+  }
+  const last = p[p.length - 1];
+  ctx.lineTo(last.x, last.y);
+  ctx.stroke();
+}
+
 /** Dessine une forme (couleur/épaisseur déjà incluses dans la forme). */
 export function drawShape(ctx: CanvasRenderingContext2D, s: Shape): void {
   ctx.lineWidth = s.width;
@@ -42,6 +65,9 @@ export function drawShape(ctx: CanvasRenderingContext2D, s: Shape): void {
       ctx.lineTo(s.x2, s.y2);
       ctx.stroke();
       drawArrowHead(ctx, s);
+      break;
+    case "polyline":
+      drawPolyline(ctx, s);
       break;
   }
 }
