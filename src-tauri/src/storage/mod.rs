@@ -6,7 +6,6 @@
 //!
 //! `encode` convertit l'image en mémoire vers le format d'export choisi.
 
-pub mod db;
 pub mod naming;
 pub mod recent;
 

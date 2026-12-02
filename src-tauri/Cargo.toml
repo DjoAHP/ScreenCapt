@@ -33,9 +33,6 @@ tauri-plugin-store = "2"
 tauri-plugin-global-shortcut = "2"
 serde = { version = "1", features = ["derive"] }
 serde_json = "1"
-# Base SQLite de la bibliothèque (jalon H). La feature `bundled` compile SQLite
-# DANS le binaire : aucun `sqlite3.dll` à fournir sous Windows.
-rusqlite = { version = "0.43", features = ["bundled"] }
 
 # Décodage/encodage d'images (PNG, JPEG, WebP). On n'active que ce qui est utile.
 image = { version = "0.25", default-features = false, features = ["png", "jpeg", "webp"] }

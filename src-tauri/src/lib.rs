@@ -111,7 +111,6 @@ pub fn run() {
             commands::floating_bar_run,
             commands::save_capture,
             commands::list_recent_captures,
-            commands::list_captures,
             commands::pick_window,
             commands::window_target,
             commands::cancel_pick,

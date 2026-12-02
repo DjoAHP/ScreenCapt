@@ -179,12 +179,6 @@ pub fn save_capture(app: tauri::AppHandle, path: String) -> AppResult<String> {
 
     crate::storage::encode(&image, &dest, settings.format)?;
 
-    // Indexation BDD — AU MIEUX : une défaillance de la base ne remet PAS en
-    // cause l'enregistrement du fichier (le fichier est la donnée essentielle).
-    if let Err(e) = crate::storage::db::record(&app, &dest, &image, settings.format) {
-        eprintln!("Indexation BDD impossible : {e}");
-    }
-
     Ok(dest.to_string_lossy().into_owned())
 }
 
@@ -196,21 +190,6 @@ pub fn list_recent_captures(
 ) -> AppResult<Vec<crate::storage::recent::CaptureFile>> {
     let settings = crate::settings::load(&app)?;
     crate::storage::recent::list(std::path::Path::new(&settings.save_dir), limit)
-}
-
-/// Liste les captures **indexées** (bibliothèque, branchée en SP3).
-///
-/// L'Accueil lit toujours le dossier (`list_recent_captures`) ; la base est
-/// alimentée en écriture par `save_capture`.
-#[tauri::command]
-pub fn list_captures(
-    app: tauri::AppHandle,
-    limit: usize,
-    offset: usize,
-    query: Option<String>,
-) -> AppResult<Vec<crate::storage::db::CaptureMeta>> {
-    let conn = crate::storage::db::connect(&app)?;
-    crate::storage::db::list(&conn, limit, offset, query.as_deref())
 }
 
 /// Capture la fenêtre sous le curseur et affiche l'aperçu (jalon F).
