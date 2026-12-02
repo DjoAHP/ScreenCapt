@@ -37,7 +37,8 @@ Navigation **latérale** + contenu :
 
 - **Accueil** : capture rapide (cartes Zone / Fenêtre / Écran + raccourcis) et
   **captures récentes** (vignettes + dimensions/format).
-- **Bibliothèque** : historique visuel, recherche, réédition (SP3).
+- **~~Bibliothèque~~** : historique visuel, recherche, réédition — *retirée le
+  2026-12-02*.
 - **Préférences** : dossier de sauvegarde, format par défaut, raccourcis (SP1).
 
 ## 3. Overlay de sélection (écran **gelé**)
@@ -83,8 +84,7 @@ Navigation **latérale** + contenu :
 
 ## 7. Reste à concevoir (SP2+ / détails)
 
-- Écran **Bibliothèque** (grille, recherche, filtres) — SP3.
-- Écran **Préférences** détaillé (formulaire) — SP1/SP3.
-- Détails de l'éditeur : recadrage, curseur/sélection d'annotations, option
-  « flou/pixellisation » (candidat SP2.5).
-- Aperçu du **pin** (épinglage) — SP4.
+- Écran **Préférences** détaillé (formulaire) — SP1/SP2.
+- Détails de l'éditeur : recadrage, curseur/sélection d'annotations.
+- Écran **Bibliothèque** (SP3), **flou/pixellisation** (SP2.5), aperçu du
+  **pin/épinglage** (SP4) → **retirés le 2026-12-02**.

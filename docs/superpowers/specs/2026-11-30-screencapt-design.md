@@ -43,8 +43,8 @@ Code éditée sous **WSL Ubuntu** ; builds et `tauri dev/build` sous **Windows**
 | **Comportement après capture** | **Aperçu flottant + copie automatique** dans le presse-papier |
 | **Modes de capture v1** | Écran complet · Fenêtre spécifique · Zone personnalisée |
 | **Outils d'annotation (SP2)** | Flèche · Rectangle/ellipse · Texte · Stylo libre · Recadrage |
-| **Bibliothèque (SP3)** | Historique visuel · Recherche · Réédition · Formats d'export |
-| **Fonctions avancées (SP4)** | Épinglage à l'écran · Capture défilante · Pipette de couleur |
+| **~~Bibliothèque (SP3)~~** | *Retirée le 2026-12-02 (historique des captures abandonné)* |
+| **~~Fonctions avancées (SP4)~~** | *Retirées le 2026-12-02 (épinglage · capture défilante · pipette)* |
 | **Réglages v1** | Dossier de sauvegarde · Format par défaut · Raccourcis configurables |
 | **Thème** | **Sombre uniquement** (glassmorphism) |
 | **Multi-écrans** | « Écran complet » capture le **moniteur actif** (celui du curseur) |
@@ -108,19 +108,11 @@ Principes du flux :
 **MUST** : Flèche · Rectangle/ellipse · Texte · Stylo libre · Recadrage.
 Couleurs, épaisseurs, annulation/rétablissement, export vers fichier/presse-papier.
 
-**Candidat SP2.5** : Flou / pixellisation (masquer des données sensibles).
-
-### SP3 — Bibliothèque
-
-**MUST** : Historique visuel (vignettes) · Recherche · Réédition depuis l'historique ·
-Formats d'export (PNG / JPEG / WebP).
-
-**Plus tard** : Tags / favoris · Nettoyage automatique / rétention.
-Note : la recherche par texte d'image est liée à l'OCR (non retenu en SP4) → hors périmètre.
-
-### SP4 — Fonctionnalités avancées
-
-**MUST (objectif)** : Épinglage à l'écran (pin) · Capture défilante · Pipette de couleur.
+> ⚠️ **Sous-projets retirés le 2026-12-02.** La **bibliothèque** (SP3), le
+> **flou/pixellisation** (SP2.5) et les **fonctionnalités avancées** (SP4 :
+> épinglage, capture défilante, pipette) ne seront **pas** implémentés : sans
+> valeur réelle pour un usage personnel (YAGNI). Seul **SP2 — Éditeur** reste
+> au programme.
 
 ---
 
@@ -155,7 +147,7 @@ Pour éviter la dérive fonctionnelle, ne sont **pas** retenus :
 - **OCR** (extraction de texte des images).
 - **Upload / partage en ligne** (aucun cloud ; local-first).
 - **Thème clair** (sombre uniquement pour l'instant).
-- Capture **défilante** en v1 (prévue SP4).
+- Capture **défilante** (retirée le 2026-12-02).
 
 ---
 

@@ -97,8 +97,12 @@ SceenCapt_app/
   1. **SP1 — Socle** : capture (écran / zone / fenêtre), raccourcis globaux,
      tray, copier/enregistrer, démarrage auto.
   2. **SP2 — Éditeur** : annotation complète.
-  3. **SP3 — Avancé** : capture défilante, OCR, épinglage, vidéo (optionnel).
 
 > La **bibliothèque** (historique indexé en SQLite) a été **retirée** le
 > 2026-12-02 : les « captures récentes » de l'Accueil (lecture directe du
 > dossier d'enregistrement) suffisent.
+>
+> Les sous-projets **SP2.5 — Flou / pixellisation** et **SP3 — Avancé**
+> (capture défilante, OCR, épinglage, pipette, vidéo) ont également été
+> **retirés** le 2026-12-02 : sans valeur réelle pour un usage personnel
+> (YAGNI). La roadmap se limite donc à **SP2 — Éditeur**.
