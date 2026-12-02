@@ -90,6 +90,8 @@ export interface Settings {
   save_dir: string;
   format: ExportFormat;
   hotkeys: Hotkeys;
+  /** Inscrit l'application au démarrage de Windows. */
+  autostart: boolean;
 }
 
 /** Lit les réglages persistés côté Rust. */

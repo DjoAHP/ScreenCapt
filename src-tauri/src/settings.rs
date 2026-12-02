@@ -72,6 +72,11 @@ pub struct Settings {
     pub format: ExportFormat,
     /// Raccourcis globaux par mode.
     pub hotkeys: Hotkeys,
+    /// Inscrit l'application dans les programmes lancés à l'ouverture de
+    /// session Windows. `serde(default)` → un `settings.json` ancien (écrit
+    /// avant l'ajout du champ) se relit avec `false`, sans migration.
+    #[serde(default)]
+    pub autostart: bool,
 }
 
 impl Settings {
@@ -89,6 +94,7 @@ impl Settings {
             save_dir,
             format: ExportFormat::default(),
             hotkeys: Hotkeys::default(),
+            autostart: false,
         }
     }
 
@@ -170,9 +176,35 @@ mod tests {
             save_dir: r"C:\Users\demo\Pictures\ScreenCapt".into(),
             format: ExportFormat::Webp,
             hotkeys: Hotkeys::default(),
+            autostart: true,
         };
         let json = serde_json::to_string(&original).unwrap();
         let parsed: Settings = serde_json::from_str(&json).unwrap();
         assert_eq!(original, parsed);
+    }
+
+    #[test]
+    fn missing_autostart_falls_back_to_false() {
+        // Un `settings.json` écrit AVANT l'ajout du champ (pas de migration).
+        let json = r#"{
+            "save_dir": "C:\\x",
+            "format": "png",
+            "hotkeys": {"screen": "a", "window": "b", "region": "c", "floating_bar": "d"}
+        }"#;
+        let parsed: Settings = serde_json::from_str(json).unwrap();
+        assert!(!parsed.autostart);
+    }
+
+    #[test]
+    fn settings_roundtrip_preserves_autostart() {
+        let original = Settings {
+            save_dir: r"C:\x".into(),
+            format: ExportFormat::Png,
+            hotkeys: Hotkeys::default(),
+            autostart: true,
+        };
+        let json = serde_json::to_string(&original).unwrap();
+        let parsed: Settings = serde_json::from_str(&json).unwrap();
+        assert!(parsed.autostart);
     }
 }

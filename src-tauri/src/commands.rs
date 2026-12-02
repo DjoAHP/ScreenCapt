@@ -152,6 +152,10 @@ pub fn set_settings(
         &settings.hotkeys.floating_bar,
     );
 
+    // Inscrit ou retire l'application des programmes de démarrage Windows.
+    // Idempotent : applique l'état voulu par les réglages.
+    crate::autostart::apply(&app, settings.autostart)?;
+
     Ok(())
 }
 

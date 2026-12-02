@@ -84,6 +84,21 @@ export default function PreferencesView() {
       </p>
 
       <div className="mt-5 space-y-4 rounded-[14px] border border-white/10 bg-white/[0.03] p-5">
+        <label className="flex cursor-pointer items-start gap-2.5">
+          <input
+            type="checkbox"
+            className="mt-0.5 size-4 accent-accent"
+            checked={draft.autostart}
+            onChange={(e) => patch({ autostart: e.target.checked })}
+          />
+          <span className="text-[12px] font-semibold">
+            Lancer ScreenCapt au démarrage de Windows
+            <span className="ml-2 text-[11px] font-normal text-muted">
+              démarre dans la zone de notification
+            </span>
+          </span>
+        </label>
+
         <Field label="Dossier d'enregistrement" hint="chemin complet">
           <input
             className={inputClass}
