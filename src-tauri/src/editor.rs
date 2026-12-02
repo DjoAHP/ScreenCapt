@@ -17,7 +17,7 @@ use crate::events::EDITOR_OPENED;
 /// quels dans un DIB 32 bits). L'alpha est forcé opaque : le DIB l'ignore.
 pub fn rgba_to_capture_image(width: i32, height: i32, rgba: &[u8]) -> CaptureImage {
     let mut pixels = Vec::with_capacity(rgba.len());
-    for px in rgba.chunks_exact(4) {
+    for px in rgba.as_chunks::<4>().0 {
         pixels.push(px[2]); // Bleu (le RGBA source est Rouge, Vert, Bleu)
         pixels.push(px[1]); // Vert
         pixels.push(px[0]); // Rouge
