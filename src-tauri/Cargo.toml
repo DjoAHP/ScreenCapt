@@ -1,6 +1,6 @@
 [package]
 name = "screencapt"
-version = "0.2.0"
+version = "0.2.1"
 description = "ScreenCapt — capture d'écran Windows (Tauri + Rust)"
 authors = ["DjoAHP"]
 edition = "2024"
