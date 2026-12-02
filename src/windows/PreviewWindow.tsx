@@ -2,6 +2,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { convertFileSrc } from "@tauri-apps/api/core";
 import { listen } from "@tauri-apps/api/event";
 import { hidePreview, saveCapture, type CaptureResult } from "../lib/tauri";
+import { fireAndForget } from "../lib/async";
 
 /** Délai d'auto-fermeture (ms) : cf. spec Phase 3.3 §4. */
 const AUTO_HIDE_MS = 6000;
@@ -17,7 +18,7 @@ function PreviewWindow() {
   const timer = useRef<number | null>(null);
 
   const hide = useCallback(() => {
-    void hidePreview();
+    fireAndForget(hidePreview());
   }, []);
 
   const armAutoHide = useCallback(() => {
@@ -38,7 +39,7 @@ function PreviewWindow() {
       armAutoHide();
     });
     return () => {
-      void unlisten.then((off) => off());
+      fireAndForget(unlisten.then((off) => off()));
     };
   }, [armAutoHide]);
 
@@ -88,6 +89,7 @@ function PreviewWindow() {
           type="button"
           onClick={hide}
           title="Fermer (Échap)"
+          aria-label="Fermer l'aperçu"
           className="rounded-md px-1.5 text-muted transition hover:bg-white/10 hover:text-ink"
         >
           ✕

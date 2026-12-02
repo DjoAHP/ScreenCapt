@@ -7,6 +7,7 @@ import {
   hideFloatingBar,
   type FloatingBarMode,
 } from "../lib/tauri";
+import { fireAndForget } from "../lib/async";
 
 /** Icône « Écran » (un moniteur). */
 function ScreenIcon() {
@@ -97,11 +98,11 @@ const modeButtonClass =
 function FloatingBarWindow() {
   const run = useCallback((mode: FloatingBarMode) => {
     // Le backend masque la barre avant de lancer le flux : « fire and forget ».
-    void floatingBarRun(mode);
+    fireAndForget(floatingBarRun(mode));
   }, []);
 
   const close = useCallback(() => {
-    void hideFloatingBar();
+    fireAndForget(hideFloatingBar());
   }, []);
 
   // `Échap` ferme la barre.
@@ -134,6 +135,7 @@ function FloatingBarWindow() {
         <button
           type="button"
           title="Fermer (Échap)"
+          aria-label="Fermer la barre flottante"
           onClick={close}
           className="rounded-full px-2 py-1.5 text-muted transition hover:bg-white/10 hover:text-ink active:scale-[0.97]"
         >

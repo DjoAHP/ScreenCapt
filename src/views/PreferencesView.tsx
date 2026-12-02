@@ -25,7 +25,7 @@ function Field({ label, hint, children }: {
 }
 
 const inputClass =
-  "w-full rounded-[10px] border border-white/12 bg-elevated px-3 py-2 text-[13px] outline-none transition focus:border-accent/60";
+  "w-full rounded-[10px] border border-white/12 bg-elevated px-3 py-2 text-[13px] transition focus:border-accent/60";
 
 export default function PreferencesView() {
   const [draft, setDraft] = useState<Settings | null>(null);

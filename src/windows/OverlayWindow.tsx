@@ -10,6 +10,7 @@
 import { useEffect, useState } from "react";
 import { listen } from "@tauri-apps/api/event";
 import { regionInfo, type RegionInfo } from "../lib/tauri";
+import { fireAndForget } from "../lib/async";
 import RegionPicker from "./RegionPicker";
 import WindowPicker from "./WindowPicker";
 
@@ -28,7 +29,7 @@ export default function OverlayWindow() {
     refresh();
     const unlisten = listen("overlay-opened", refresh);
     return () => {
-      void unlisten.then((off) => off());
+      fireAndForget(unlisten.then((off) => off()));
     };
   }, []);
 
