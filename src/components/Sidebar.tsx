@@ -38,7 +38,11 @@ export default function Sidebar({ active, onChange }: SidebarProps) {
     <aside className="flex w-[210px] shrink-0 flex-col gap-1.5 border-r border-white/10 bg-white/[0.03] px-3 py-4">
       <div className="flex items-center gap-2 px-2 pb-3 text-sm font-bold">
         <img src="/logo.svg" alt="" className="h-5 w-5" />
-        Screen<span className="text-accent">Capt</span>
+        {/* Un seul élément : sinon `gap-2` insère un espace entre « Screen »
+            (nœud texte, devient un item flex) et le `<span>` « Capt ». */}
+        <span>
+          Screen<span className="text-accent">Capt</span>
+        </span>
       </div>
 
       {ITEMS.map((item) => {
@@ -59,8 +63,6 @@ export default function Sidebar({ active, onChange }: SidebarProps) {
           </button>
         );
       })}
-
-      <span className="mt-auto px-2 text-[10px] text-muted/60">v0.1 · SP1</span>
     </aside>
   );
 }
