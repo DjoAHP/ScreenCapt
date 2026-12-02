@@ -133,6 +133,7 @@ export default function EditorWindow() {
   const cropDrag = useRef<{ handle: CropHandle; start: CropRect; x: number; y: number } | null>(
     null,
   );
+  const cropApplying = useRef(false); // verrou anti double-application (async)
 
   const [history, setHistory] = useState<History>(() => initHistory(EMPTY_STATE));
   const [draft, setDraft] = useState<Shape | null>(null);
@@ -199,11 +200,6 @@ export default function EditorWindow() {
     render(ctx, image, draft ? [...shapes, draft] : shapes, canvas.width, canvas.height);
     if (cropMode && cropRect) drawCropOverlay(ctx, cropRect, view.zoom);
   }, [image, shapes, draft, cropMode, cropRect, view.zoom]);
-
-  /** Empile un nouvel état complet (image et/ou annotations) dans l'historique. */
-  const pushState = useCallback((next: EditorState) => {
-    setHistory((h) => pushHistory(h, next));
-  }, []);
 
   /** Valide une forme posée (nouvel instantané). */
   const commitShape = useCallback((shape: Shape) => {
@@ -323,6 +319,15 @@ export default function EditorWindow() {
     [draft, tool, color, width, commitShape],
   );
 
+  /** Annule toute interaction de pointeur en cours (perte de capture, OS…). */
+  const resetDrag = useCallback(() => {
+    dragStart.current = null;
+    penDrawing.current = false;
+    panStart.current = null;
+    cropDrag.current = null;
+    setDraft(null);
+  }, []);
+
   // Zoom molette ancré sous le curseur (écouteur natif NON passif pour pouvoir
   // appeler `preventDefault` et empêcher le scroll de la page).
   useEffect(() => {
@@ -388,31 +393,51 @@ export default function EditorWindow() {
   }, []);
 
   const applyCrop = useCallback(async () => {
-    if (!image || !cropRect) return;
-    const r = clampCropRect(cropRect, imgW, imgH, MIN_CROP);
-    const { source, width: nw, height: nh } = await cropImage(image, r);
-    const canvas = canvasRef.current;
-    if (canvas) {
-      canvas.width = nw;
-      canvas.height = nh;
+    if (!image || !cropRect || cropApplying.current) return;
+    cropApplying.current = true;
+    try {
+      const r = clampCropRect(cropRect, imgW, imgH, MIN_CROP);
+      const { source, width: nw, height: nh } = await cropImage(image, r);
+      const canvas = canvasRef.current;
+      if (canvas) {
+        canvas.width = nw;
+        canvas.height = nh;
+      }
+      // Le recadrage est un instantané comme un autre → annulable. Les formes
+      // sont relues depuis l'état courant (mise à jour fonctionnelle) pour ne
+      // pas écraser une édition concurrente survenue pendant l'`await`.
+      setHistory((h) =>
+        pushHistory(h, {
+          image: source,
+          width: nw,
+          height: nh,
+          shapes: cropShapes(h.present.shapes, r),
+        }),
+      );
+      setCropMode(false);
+      setCropRect(null);
+      setDraft(null);
+      const el = viewportRef.current;
+      if (el) setView(fitView(el.clientWidth, el.clientHeight, nw, nh));
+    } finally {
+      cropApplying.current = false;
     }
-    // Le recadrage est un instantané comme un autre → annulable.
-    pushState({ image: source, width: nw, height: nh, shapes: cropShapes(shapes, r) });
-    setCropMode(false);
-    setCropRect(null);
-    setDraft(null);
-    const el = viewportRef.current;
-    if (el) setView(fitView(el.clientWidth, el.clientHeight, nw, nh));
-  }, [image, cropRect, imgW, imgH, shapes, pushState]);
+  }, [image, cropRect, imgW, imgH]);
 
   // Raccourcis clavier : annuler/rétablir, zoom, recadrage, fermeture.
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
       const key = e.key.toLowerCase();
       if (e.code === "Space") {
-        setSpaceDown(true);
-        // Évite le scroll de la page quand le focus est sur le body.
-        if (e.target instanceof HTMLElement && e.target.tagName === "BODY") e.preventDefault();
+        const t = e.target;
+        const editable =
+          t instanceof HTMLElement &&
+          (t.isContentEditable || t.tagName === "INPUT" || t.tagName === "TEXTAREA");
+        if (!editable) {
+          // Empêche l'activation du bouton focalisé ET le scroll de la page.
+          e.preventDefault();
+          setSpaceDown(true);
+        }
         return;
       }
       if (e.ctrlKey && key === "z" && !e.shiftKey) {
@@ -438,22 +463,43 @@ export default function EditorWindow() {
     const onKeyUp = (e: KeyboardEvent) => {
       if (e.code === "Space") setSpaceDown(false);
     };
+    // Réarme l'état « Espace » si l'événement de relâchement est manqué
+    // (perte de focus de la fenêtre, changement d'onglet).
+    const onBlur = () => setSpaceDown(false);
     window.addEventListener("keydown", onKeyDown);
     window.addEventListener("keyup", onKeyUp);
+    window.addEventListener("blur", onBlur);
+    document.addEventListener("visibilitychange", onBlur);
     return () => {
       window.removeEventListener("keydown", onKeyDown);
       window.removeEventListener("keyup", onKeyUp);
+      window.removeEventListener("blur", onBlur);
+      document.removeEventListener("visibilitychange", onBlur);
     };
   }, [undo, redo, viewFit, viewActualSize, cropMode, cancelCrop, applyCrop]);
 
   const toPngBytes = useCallback(async (): Promise<Uint8Array> => {
-    const canvas = canvasRef.current;
-    if (!canvas) throw new Error("Canvas indisponible.");
+    const src = canvasRef.current;
+    if (!src) throw new Error("Canvas indisponible.");
+    // On exporte depuis un canvas temporaire (image + formes uniquement) quand
+    // l'overlay de recadrage est affiché, afin de ne jamais l'inclure dans la
+    // copie/enregistrement.
+    let target: HTMLCanvasElement = src;
+    if (cropMode) {
+      const tmp = document.createElement("canvas");
+      tmp.width = imgW;
+      tmp.height = imgH;
+      const ctx = tmp.getContext("2d");
+      if (ctx) {
+        render(ctx, image, shapes, imgW, imgH);
+        target = tmp;
+      }
+    }
     const blob = await new Promise<Blob>((resolve) =>
-      canvas.toBlob((b) => resolve(b as Blob), "image/png"),
+      target.toBlob((b) => resolve(b as Blob), "image/png"),
     );
     return new Uint8Array(await blob.arrayBuffer());
-  }, []);
+  }, [cropMode, image, shapes, imgW, imgH]);
 
   const onCopy = useCallback(async () => {
     try {
@@ -644,6 +690,8 @@ export default function EditorWindow() {
         onPointerDown={onPointerDown}
         onPointerMove={onPointerMove}
         onPointerUp={onPointerUp}
+        onPointerCancel={resetDrag}
+        onLostPointerCapture={resetDrag}
         className="relative flex flex-1 items-center justify-center overflow-hidden bg-canvas [background-image:repeating-conic-gradient(#0f1218_0%_25%,#131722_0%_50%)] [background-size:22px_22px]"
         style={{ cursor, touchAction: "none" }}
       >
