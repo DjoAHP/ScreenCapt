@@ -41,7 +41,7 @@ cd C:\dev\10_ScreenCapt\SceenCapt_app
 npm install          # première fois / après modif des dépendances
 npm run tauri dev    # dev : Rust + Vite + fenêtre Tauri
 npm run build        # prod : tsc + vite build + tauri build
-npm run dev          # Vite seul (http://localhost:1420) — debug UI sans Rust
+npm run dev          # Vite seul (http://localhost:5173) — debug UI sans Rust
 ```
 
 ## Documentation
