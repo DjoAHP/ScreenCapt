@@ -54,8 +54,8 @@
       {
         "label": "floating-bar",
         "title": "Barre flottante",
-        "width": 280,
-        "height": 72,
+        "width": 360,
+        "height": 128,
         "resizable": false,
         "decorations": false,
         "transparent": true,

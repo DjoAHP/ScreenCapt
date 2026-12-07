@@ -13,17 +13,32 @@ use crate::error::{AppError, AppResult};
 /// Label de la fenêtre Tauri (doit correspondre à `tauri.conf.json`).
 pub const LABEL: &str = "floating-bar";
 
-/// Marge (px) entre le haut du moniteur et la barre.
-const TOP_MARGIN: i32 = 24;
+/// Marge (px) voulue entre le haut du moniteur et le haut de la **pilule**.
+const BAR_MARGIN: i32 = 24;
 
-/// Coin haut-gauche de la barre, en **pixels physiques**.
+/// Marge transparente (px) au-dessus de la pilule, réservée à l'ombre portée.
 ///
-/// Centrage horizontal sur le moniteur, avec une marge depuis le haut. La
-/// fonction est **pure** (testable sans WebView) ; `x` est borné pour rester
-/// dans le moniteur si la barre dépassait un jour la largeur de l'écran :
-/// quand `max_x < min_x` (barre plus large que l'écran), la borne haute est
-/// repliée sur le bord gauche. `min_x.max(max_x)` garantit `lo <= hi`, sinon
-/// `clamp` panique.
+/// **Doit rester synchronisée** avec `pt-6` (24 px) de
+/// `src/windows/FloatingBarWindow.tsx` : la fenêtre a grandi pour laisser
+/// respirer l'ombre (`glass-pill`, blur 40 px) ; la pilule y est épinglée en
+/// haut, d'où cette marge.
+const TOP_PAD: i32 = 24;
+
+/// Marge (px) entre le haut du moniteur et le haut de la **fenêtre**.
+///
+/// La fenêtre réserve `TOP_PAD` px transparents au-dessus de la pilule : on la
+/// remonte d'autant pour que la pilule reste à `BAR_MARGIN` px du bord.
+const TOP_MARGIN: i32 = BAR_MARGIN - TOP_PAD;
+
+/// Coin haut-gauche de la **fenêtre**, en **pixels physiques**.
+///
+/// Centrage horizontal sur le moniteur ; `y` place la fenêtre de sorte que la
+/// pilule (décalée de `TOP_PAD` px dans le front) reste à `BAR_MARGIN` px du
+/// haut du moniteur. La fonction est **pure** (testable sans WebView) ; `x` est
+/// borné pour rester dans le moniteur si la barre dépassait un jour la largeur
+/// de l'écran : quand `max_x < min_x` (barre plus large que l'écran), la borne
+/// haute est repliée sur le bord gauche. `min_x.max(max_x)` garantit
+/// `lo <= hi`, sinon `clamp` panique.
 pub fn placement(monitor_x: i32, monitor_y: i32, monitor_width: i32, bar_width: i32) -> (i32, i32) {
     let min_x = monitor_x;
     let max_x = monitor_x + monitor_width - bar_width;
@@ -96,20 +111,27 @@ mod tests {
 
     #[test]
     fn centers_horizontally_on_a_1080p_monitor() {
-        // 1920 × 1080, barre de 280 px → (1920 - 280) / 2 = 820.
-        assert_eq!(placement(0, 0, 1920, 280), (820, 24));
+        // 1920 × 1080, fenêtre de 360 px → (1920 - 360) / 2 = 780.
+        assert_eq!(placement(0, 0, 1920, 360), (780, 0));
     }
 
     #[test]
     fn respects_the_offset_of_a_secondary_monitor() {
         // Moniteur secondaire décalé : x = 1920, largeur 1280.
-        // 1920 + (1280 - 280) / 2 = 1920 + 500 = 2420.
-        assert_eq!(placement(1920, 0, 1280, 280), (2420, 24));
+        // 1920 + (1280 - 360) / 2 = 1920 + 460 = 2380.
+        assert_eq!(placement(1920, 0, 1280, 360), (2380, 0));
     }
 
     #[test]
     fn clamps_a_bar_wider_than_the_monitor() {
         // Barre plus large que l'écran : bornée à gauche du moniteur.
-        assert_eq!(placement(0, 0, 200, 280), (0, 24));
+        assert_eq!(placement(0, 0, 200, 360), (0, 0));
+    }
+
+    #[test]
+    fn keeps_the_pill_at_the_top_margin() {
+        // Invariant : la fenêtre est remontée de la marge transparente (`TOP_PAD`)
+        // du front, donc la pilule reste à `BAR_MARGIN` px du haut du moniteur.
+        assert_eq!(placement(0, 0, 1920, 360).1 + TOP_PAD, BAR_MARGIN);
     }
 }

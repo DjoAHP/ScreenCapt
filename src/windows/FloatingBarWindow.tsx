@@ -114,8 +114,14 @@ function FloatingBarWindow() {
     return () => window.removeEventListener("keydown", onKey);
   }, [close]);
 
+  // La fenêtre Tauri est **plus grande que la pilule** : elle réserve une marge
+  // transparente pour que l'ombre portée (`glass-pill`, blur 40 px) ne soit pas
+  // rognée par les bords de la fenêtre. La pilule est donc épinglée en haut
+  // (`pt-6` = 24 px) et centrée horizontalement ; le backend remonte la fenêtre
+  // de ces 24 px pour que la pilule garde la même position à l'écran
+  // (cf. `floating.rs`, `TOP_PAD` / `BAR_MARGIN`).
   return (
-    <div className="flex h-full w-full items-center justify-center bg-transparent p-1">
+    <div className="flex h-full w-full items-start justify-center bg-transparent pt-6">
       <div className="glass-pill flex items-center gap-1 px-1.5 py-1">
         {MODES.map((m) => (
           <button
